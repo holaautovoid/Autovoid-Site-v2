@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — Automatización de Leads · Autovoid</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#060606; --bg2:#0d0d0d; --bg3:#111111; --bg4:#161616;
+      --border:#1c1c1c; --border2:#282828;
+      --txt:#efefef; --txt2:#767676; --txt3:#3e3e3e; --white:#ffffff;
+      --green:#4ade80; --red:#f87171; --yellow:#fbbf24;
+      --r:12px; --r2:8px;
+      --font:'Inter',system-ui,sans-serif;
+      --display:'Space Grotesk',system-ui,sans-serif;
+      --mono:'JetBrains Mono',monospace;
+    }
+    body { font-family:var(--font); background:var(--bg); color:var(--txt); min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 32px; border-bottom:1px solid var(--border);
+      background:var(--bg2); position:sticky; top:0; z-index:10;
+    }
+    .topbar-brand { font-family:var(--display); font-size:17px; font-weight:700; }
+    .topbar-brand span { color:var(--green); }
+    .topbar-tag { font-family:var(--mono); font-size:10px; color:var(--txt3); letter-spacing:.12em; }
+    .topbar-badge { font-size:11px; background:rgba(74,222,128,.1); color:var(--green); border:1px solid rgba(74,222,128,.3); border-radius:20px; padding:4px 12px; font-family:var(--mono); }
+
+    .main { display:grid; grid-template-columns:1fr 1fr; flex:1; gap:0; }
+    @media(max-width:860px){ .main { grid-template-columns:1fr; } }
+
+    /* LEFT: FORM */
+    .form-side {
+      padding:40px 40px; border-right:1px solid var(--border);
+      display:flex; flex-direction:column;
+    }
+    .side-label { font-family:var(--mono); font-size:10px; color:var(--txt3); letter-spacing:.14em; text-transform:uppercase; margin-bottom:20px; }
+    .side-title { font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:-.02em; margin-bottom:8px; }
+    .side-sub { font-size:13px; color:var(--txt2); line-height:1.7; margin-bottom:32px; }
+
+    .form-group { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .form-label { font-size:11.5px; font-weight:600; color:var(--txt2); }
+    .form-input, .form-select {
+      background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r2);
+      padding:11px 14px; font-size:13px; color:var(--txt); font-family:var(--font);
+      outline:none; transition:border-color .2s; width:100%;
+    }
+    .form-input:focus, .form-select:focus { border-color:var(--txt3); }
+    .form-select option { background:var(--bg3); }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    .submit-btn {
+      width:100%; padding:14px; background:var(--white); color:var(--bg);
+      border:none; border-radius:var(--r2); font-size:14px; font-weight:700;
+      cursor:pointer; font-family:var(--font); transition:opacity .2s; margin-top:8px;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .submit-btn:hover { opacity:.88; }
+    .submit-btn:disabled { opacity:.4; cursor:not-allowed; }
+
+    .form-note { font-size:10.5px; color:var(--txt3); font-family:var(--mono); text-align:center; margin-top:12px; }
+
+    .form-success {
+      display:none; flex-direction:column; align-items:center; justify-content:center;
+      gap:16px; flex:1; text-align:center; padding:40px 0;
+    }
+    .form-success.show { display:flex; }
+    .success-icon { font-size:42px; }
+    .success-title { font-family:var(--display); font-size:22px; font-weight:700; }
+    .success-sub { font-size:13px; color:var(--txt2); max-width:300px; line-height:1.7; }
+
+    /* RIGHT: PIPELINE */
+    .pipeline-side { padding:40px 40px; display:flex; flex-direction:column; }
+
+    .pipeline-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .timer-box { font-family:var(--mono); font-size:11px; color:var(--txt3); display:flex; align-items:center; gap:6px; }
+    .timer-val { font-size:18px; color:var(--green); font-weight:500; }
+
+    .pipeline { display:flex; flex-direction:column; gap:0; position:relative; }
+
+    .step {
+      display:flex; align-items:flex-start; gap:16px; position:relative;
+      padding:0 0 24px 0; opacity:.35; transition:opacity .4s;
+    }
+    .step.active { opacity:1; }
+    .step.done { opacity:1; }
+    .step:last-child { padding-bottom:0; }
+
+    .step-line {
+      position:absolute; left:19px; top:38px; width:2px;
+      background:var(--border2); bottom:0; z-index:0;
+    }
+    .step:last-child .step-line { display:none; }
+
+    .step-dot {
+      width:38px; height:38px; border-radius:50%; border:2px solid var(--border2);
+      display:flex; align-items:center; justify-content:center; font-size:16px;
+      background:var(--bg3); flex-shrink:0; z-index:1; transition:all .4s;
+      position:relative;
+    }
+    .step.active .step-dot { border-color:var(--yellow); box-shadow:0 0 0 3px rgba(251,191,36,.15); }
+    .step.done .step-dot { border-color:var(--green); background:rgba(74,222,128,.1); }
+
+    .step-body { flex:1; padding-top:6px; }
+    .step-title { font-size:13.5px; font-weight:600; color:var(--txt); margin-bottom:3px; }
+    .step-meta { font-size:11.5px; color:var(--txt2); }
+    .step-time { font-family:var(--mono); font-size:10px; color:var(--txt3); margin-top:2px; }
+
+    .step-badge {
+      font-family:var(--mono); font-size:9.5px; padding:3px 9px; border-radius:20px;
+      font-weight:500; margin-top:4px; display:inline-flex; align-items:center; gap:5px;
+    }
+    .badge-wait { background:rgba(251,191,36,.1); color:var(--yellow); border:1px solid rgba(251,191,36,.3); }
+    .badge-done { background:rgba(74,222,128,.1); color:var(--green); border:1px solid rgba(74,222,128,.3); }
+    .badge-pending { background:var(--bg4); color:var(--txt3); border:1px solid var(--border2); }
+
+    .step.active .step-line { background: linear-gradient(var(--yellow), var(--border2)); }
+    .step.done .step-line { background: var(--green); }
+
+    .reset-btn {
+      margin-top:28px; padding:11px; background:var(--bg3); border:1px solid var(--border2);
+      border-radius:var(--r2); color:var(--txt2); font-size:12px; font-family:var(--mono);
+      cursor:pointer; transition:all .2s; display:none; width:100%; text-align:center;
+    }
+    .reset-btn:hover { border-color:var(--txt3); color:var(--txt); }
+    .reset-btn.show { display:block; }
+
+    .summary-box {
+      margin-top:20px; padding:16px 20px; background:var(--bg3); border:1px solid var(--border);
+      border-radius:var(--r2); display:none; opacity:0; transition:opacity .6s;
+    }
+    .summary-box.show { display:block; }
+    .summary-box.visible { opacity:1; }
+    .summary-title { font-size:10px; color:var(--txt3); font-family:var(--mono); letter-spacing:.1em; margin-bottom:12px; }
+    .summary-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px; }
+    .summary-row:last-child { border-bottom:none; }
+    .summary-val { font-family:var(--mono); font-size:11px; color:var(--green); }
+    .summary-val.red { color:var(--red); }
+
+    /* CONFIRMATION PANEL */
+    .form-confirm {
+      display:none; flex-direction:column; gap:0;
+    }
+    .form-confirm.show { display:flex; }
+    .confirm-header { margin-bottom:20px; }
+    .confirm-title { font-family:var(--display); font-size:20px; font-weight:700; letter-spacing:-.02em; margin-bottom:6px; }
+    .confirm-sub { font-size:12.5px; color:var(--txt2); line-height:1.6; }
+
+    .confirm-card {
+      background:var(--bg3); border:1px solid var(--border); border-radius:var(--r);
+      overflow:hidden; margin-bottom:18px;
+    }
+    .confirm-card-head {
+      padding:11px 18px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:8px;
+      background:var(--bg4);
+    }
+    .confirm-card-head-dot { width:6px; height:6px; border-radius:50%; background:var(--yellow); }
+    .confirm-card-head-title { font-family:var(--mono); font-size:9.5px; color:var(--txt3); letter-spacing:.1em; }
+    .confirm-rows { display:flex; flex-direction:column; }
+    .confirm-row {
+      display:flex; align-items:flex-start; padding:11px 18px;
+      border-bottom:1px solid var(--border); gap:12px;
+    }
+    .confirm-row:last-child { border-bottom:none; }
+    .confirm-key { font-size:11px; color:var(--txt3); font-family:var(--mono); min-width:110px; padding-top:1px; flex-shrink:0; }
+    .confirm-val { font-size:12.5px; color:var(--txt); font-weight:500; flex:1; word-break:break-all; }
+    .confirm-val.empty { color:var(--txt3); font-style:italic; font-weight:400; }
+
+    .confirm-score {
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      padding:14px 18px; background:rgba(74,222,128,.05);
+      border:1px solid rgba(74,222,128,.2); border-radius:var(--r2); margin-bottom:18px; gap:10px;
+    }
+    .confirm-score-left { display:flex; align-items:center; gap:10px; }
+    .confirm-score-icon { font-size:20px; }
+    .confirm-score-label { font-size:11.5px; color:var(--txt2); }
+    .confirm-score-val { font-family:var(--display); font-size:22px; font-weight:700; color:var(--green); }
+    .confirm-score-tag { font-family:var(--mono); font-size:9.5px; padding:3px 10px; border-radius:20px; background:rgba(74,222,128,.1); color:var(--green); border:1px solid rgba(74,222,128,.3); }
+
+    .confirm-actions { display:grid; grid-template-columns:1fr 2fr; gap:10px; }
+    .edit-btn {
+      padding:13px; background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r2);
+      font-size:13px; color:var(--txt2); cursor:pointer; font-family:var(--font);
+      font-weight:600; transition:all .2s; display:flex; align-items:center; justify-content:center; gap:6px;
+    }
+    .edit-btn:hover { border-color:var(--txt3); color:var(--txt); }
+    .confirm-btn {
+      padding:13px; background:var(--green); color:var(--bg); border:none; border-radius:var(--r2);
+      font-size:13.5px; font-weight:700; cursor:pointer; font-family:var(--font); transition:opacity .2s;
+      display:flex; align-items:center; justify-content:center; gap:8px;
+    }
+    .confirm-btn:hover { opacity:.88; }
+
+    /* WHATSAPP NOTIFICATION */
+    .wa-toast {
+      position:fixed; bottom:28px; right:28px; z-index:100;
+      background:#1a1a1a; border:1px solid #25D366;
+      border-radius:14px; width:300px;
+      box-shadow:0 8px 32px rgba(0,0,0,.6);
+      transform:translateY(20px); opacity:0;
+      transition:all .4s cubic-bezier(.4,0,.2,1); overflow:hidden;
+    }
+    .wa-toast.show { transform:translateY(0); opacity:1; }
+    .wa-toast-head {
+      background:#075E54; padding:10px 14px;
+      display:flex; align-items:center; gap:10px; position:relative;
+    }
+    .wa-toast-ava {
+      width:32px; height:32px; border-radius:50%; background:#25D366;
+      display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0;
+    }
+    .wa-toast-name { font-size:12px; font-weight:600; color:#fff; }
+    .wa-toast-app { font-size:9.5px; color:rgba(255,255,255,.6); font-family:var(--mono); }
+    .wa-close { position:absolute; top:8px; right:10px; background:none; border:none; color:rgba(255,255,255,.5); font-size:17px; cursor:pointer; }
+    .wa-close:hover { color:#fff; }
+    .wa-toast-body { padding:12px 14px 14px; background:#111b21; }
+    .wa-bubble {
+      background:#005c4b; border-radius:8px 8px 8px 2px; padding:10px 12px;
+      font-size:12px; line-height:1.65; color:#e9edef; position:relative;
+    }
+    .wa-bubble::after {
+      content:''; position:absolute; left:-6px; top:0;
+      border-width:0 8px 8px 0; border-style:solid; border-color:transparent #005c4b transparent transparent;
+    }
+    .wa-meta { display:flex; justify-content:flex-end; align-items:center; gap:4px; margin-top:6px; }
+    .wa-time { font-size:10px; color:rgba(233,237,239,.45); }
+    .wa-check { color:#53bdeb; font-size:12px; }
+  </style>
+  
+  <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2797038870665156');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2797038870665156&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+  
+  
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="topbar-brand">Autovoid<span>.</span></div>
+    <div class="topbar-tag">SVC-02 · AUTOMATIZACIÓN OPERATIVA</div>
+  </div>
+  <div class="topbar-badge" id="statusBadge">● ESPERANDO LEAD</div>
+</div>
+
+<div class="main">
+
+  <!-- FORM SIDE -->
+  <div class="form-side">
+    <div class="side-label">Paso 1 · Formulario de contacto</div>
+    <div class="side-title">Un lead llega.</div>
+    <div class="side-sub">Completa el formulario como si fueras un prospecto. Al enviarlo, el pipeline de automatización se activa en tiempo real a la derecha.</div>
+
+    <div id="formArea">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nombre *</label>
+          <input class="form-input" id="f-name" placeholder="María García" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Apellido *</label>
+          <input class="form-input" id="f-last" placeholder="Rodríguez" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico *</label>
+        <input class="form-input" id="f-email" type="email" placeholder="maria@miempresa.com" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">WhatsApp *</label>
+          <input class="form-input" id="f-phone" placeholder="+506 8888-0000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Empresa *</label>
+          <input class="form-input" id="f-company" placeholder="Mi Empresa S.A." />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Sector</label>
+          <select class="form-select" id="f-sector">
+            <option value="">Seleccionar...</option>
+            <option>Servicios profesionales</option>
+            <option>E-commerce / Retail</option>
+            <option>Manufactura</option>
+            <option>Salud</option>
+            <option>Tecnología / SaaS</option>
+            <option>Educación</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tamaño del equipo</label>
+          <select class="form-select" id="f-size">
+            <option value="">Seleccionar...</option>
+            <option>1 – 10 personas</option>
+            <option>11 – 50 personas</option>
+            <option>51 – 200 personas</option>
+            <option>200+ personas</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué proceso quieres automatizar?</label>
+        <input class="form-input" id="f-process" placeholder="Ej: seguimiento de clientes, reportes semanales..." />
+      </div>
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+        <span>Enviar solicitud</span>
+        <span>→</span>
+      </button>
+      <p class="form-note">Este formulario activa el pipeline de automatización real →</p>
+    </div>
+
+    <!-- CONFIRMATION STEP -->
+    <div class="form-confirm" id="formConfirm">
+      <div class="confirm-header">
+        <div class="confirm-title">Verificá tus datos</div>
+        <div class="confirm-sub">Revisá que todo esté correcto antes de confirmar. El sistema procesará estos datos automáticamente.</div>
+      </div>
+
+      <div class="confirm-card">
+        <div class="confirm-card-head">
+          <div class="confirm-card-head-dot"></div>
+          <div class="confirm-card-head-title">DATOS DEL PROSPECTO</div>
+        </div>
+        <div class="confirm-rows">
+          <div class="confirm-row"><span class="confirm-key">NOMBRE</span><span class="confirm-val" id="cv-name">—</span></div>
+          <div class="confirm-row"><span class="confirm-key">CORREO</span><span class="confirm-val" id="cv-email">—</span></div>
+          <div class="confirm-row"><span class="confirm-key">WHATSAPP</span><span class="confirm-val" id="cv-phone">—</span></div>
+          <div class="confirm-row"><span class="confirm-key">EMPRESA</span><span class="confirm-val" id="cv-company">—</span></div>
+          <div class="confirm-row"><span class="confirm-key">SECTOR</span><span class="confirm-val" id="cv-sector">—</span></div>
+          <div class="confirm-row"><span class="confirm-key">EQUIPO</span><span class="confirm-val" id="cv-size">—</span></div>
+          <div class="confirm-row"><span class="confirm-key">PROCESO</span><span class="confirm-val" id="cv-process">—</span></div>
+        </div>
+      </div>
+
+      <div class="confirm-score">
+        <div class="confirm-score-left">
+          <div class="confirm-score-icon">🎯</div>
+          <div>
+            <div class="confirm-score-label">Score IA preliminar</div>
+            <div style="font-size:10px;color:var(--txt3);font-family:var(--mono);">Calculado en base a tus datos</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="confirm-score-val" id="cv-score">—</div>
+          <div class="confirm-score-tag" id="cv-priority">—</div>
+        </div>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="edit-btn" onclick="goBackToForm()">← Editar</button>
+        <button class="confirm-btn" onclick="confirmAndSend()">
+          <span>✓ Confirmar y enviar</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-success" id="formSuccess">
+      <div class="success-icon">✅</div>
+      <div class="success-title">¡Datos confirmados!</div>
+      <div class="success-sub">Observa el pipeline de automatización a la derecha. Cada paso se ejecuta automáticamente en tiempo real.</div>
+    </div>
+  </div>
+
+  <!-- PIPELINE SIDE -->
+  <div class="pipeline-side">
+    <div class="pipeline-header">
+      <div>
+        <div class="side-label" style="margin-bottom:4px;">Paso 2 · Pipeline automatizado</div>
+        <div class="side-title" style="font-size:20px;">El sistema actúa.</div>
+      </div>
+      <div class="timer-box">
+        <div>Tiempo total<br><span id="totalTime" class="timer-val">0.0s</span></div>
+      </div>
+    </div>
+
+    <div class="pipeline" id="pipeline">
+
+      <div class="step-line" style="display:none"></div>
+
+      <div class="step" id="s0">
+        <div style="position:relative;">
+          <div class="step-dot">📋</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Formulario recibido</div>
+          <div class="step-meta">Datos capturados y validados</div>
+          <div class="step-time" id="t0"></div>
+          <div class="step-badge badge-pending" id="b0">EN ESPERA</div>
+        </div>
+      </div>
+
+      <div class="step" id="s1">
+        <div style="position:relative;">
+          <div class="step-dot">🔍</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Validar y calificar lead</div>
+          <div class="step-meta">Score IA: empresa, sector, tamaño, intención</div>
+          <div class="step-time" id="t1"></div>
+          <div class="step-badge badge-pending" id="b1">EN ESPERA</div>
+        </div>
+      </div>
+
+      <div class="step" id="s2">
+        <div style="position:relative;">
+          <div class="step-dot">🗄️</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Crear contacto en CRM</div>
+          <div class="step-meta">HubSpot: registrar, asignar pipeline, etapas</div>
+          <div class="step-time" id="t2"></div>
+          <div class="step-badge badge-pending" id="b2">EN ESPERA</div>
+        </div>
+      </div>
+
+      <div class="step" id="s3">
+        <div style="position:relative;">
+          <div class="step-dot">💬</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">WhatsApp de bienvenida</div>
+          <div class="step-meta">Mensaje personalizado con nombre y empresa</div>
+          <div class="step-time" id="t3"></div>
+          <div class="step-badge badge-pending" id="b3">EN ESPERA</div>
+        </div>
+      </div>
+
+      <div class="step" id="s4">
+        <div style="position:relative;">
+          <div class="step-dot">📧</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Email de seguimiento</div>
+          <div class="step-meta">Correo personalizado con propuesta y recursos</div>
+          <div class="step-time" id="t4"></div>
+          <div class="step-badge badge-pending" id="b4">EN ESPERA</div>
+        </div>
+      </div>
+
+      <div class="step" id="s5">
+        <div style="position:relative;">
+          <div class="step-dot">📅</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Agendar demo automáticamente</div>
+          <div class="step-meta">Calendly: proponer horario, confirmar con lead</div>
+          <div class="step-time" id="t5"></div>
+          <div class="step-badge badge-pending" id="b5">EN ESPERA</div>
+        </div>
+      </div>
+
+      <div class="step" id="s6">
+        <div style="position:relative;">
+          <div class="step-dot">🔔</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Notificar al vendedor</div>
+          <div class="step-meta">Slack + resumen completo del lead calificado</div>
+          <div class="step-time" id="t6"></div>
+          <div class="step-badge badge-pending" id="b6">EN ESPERA</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="summary-box" id="summaryBox">
+      <div class="summary-title">RESUMEN DE EJECUCIÓN</div>
+      <div class="summary-row"><span>Tiempo total de respuesta</span><span class="summary-val" id="sum-time">—</span></div>
+      <div class="summary-row"><span>Antes (intervención manual)</span><span class="summary-val red">4 – 8 horas</span></div>
+      <div class="summary-row"><span>Intervención humana requerida</span><span class="summary-val">0 pasos</span></div>
+      <div class="summary-row"><span>Canales activados</span><span class="summary-val">WhatsApp · Email · CRM · Slack</span></div>
+      <div class="summary-row"><span>Score del lead</span><span class="summary-val" id="sum-score">—</span></div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn" onclick="resetDemo()">↺ Reiniciar demo</button>
+  </div>
+
+</div>
+
+<script>
+  let running = false;
+  let startTime = null;
+  let timerInterval = null;
+  let cachedSector = '', cachedSize = '', cachedScore = 0;
+
+  const STEP_DELAYS = [0, 1200, 2000, 3200, 4600, 5800, 7200];
+  const STEP_LABELS = [
+    '+ 0.0s — RECIBIDO',
+    'CALIFICADO · Score: 87/100',
+    'CREADO EN CRM · ID #4821',
+    'ENVIADO · Tasa apertura: 94%',
+    'ENTREGADO · Abierto en 1 min',
+    'DEMO AGENDADA · Mañana 10:00 AM',
+    'NOTIFICADO · @vendedor asignado'
+  ];
+
+  function updateTimer() {
+    if (!startTime) return;
+    const elapsed = (Date.now() - startTime) / 1000;
+    document.getElementById('totalTime').textContent = elapsed.toFixed(1) + 's';
+  }
+
+  function activateStep(index) {
+    const step = document.getElementById('s' + index);
+    const badge = document.getElementById('b' + index);
+    const timeEl = document.getElementById('t' + index);
+    if (!step) return;
+    step.classList.add('active');
+    badge.className = 'step-badge badge-wait';
+    badge.innerHTML = '⟳ EJECUTANDO...';
+    setTimeout(() => {
+      step.classList.remove('active');
+      step.classList.add('done');
+      badge.className = 'step-badge badge-done';
+      const lbl = index === 1
+        ? 'CALIFICADO · Score: ' + cachedScore + '/100'
+        : STEP_LABELS[index];
+      badge.innerHTML = '✓ ' + lbl;
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+      timeEl.textContent = '+' + elapsed + 's';
+      // WhatsApp step: show message preview
+      if (index === 3) showWhatsAppPreview();
+    }, 900);
+  }
+
+  function getScore(sector, size) {
+    const scores = {
+      'Servicios profesionales': 20, 'Tecnología / SaaS': 22, 'E-commerce / Retail': 18,
+      'Manufactura': 16, 'Salud': 19, 'Educación': 14
+    };
+    const sizeScores = {
+      '1 – 10 personas': 12, '11 – 50 personas': 22, '51 – 200 personas': 28, '200+ personas': 30
+    };
+    const base = (scores[sector] || 15) + (sizeScores[size] || 18) + 40;
+    return Math.min(base + Math.floor(Math.random() * 8), 99);
+  }
+
+  function or(val, fallback) {
+    return val && val.trim() ? val.trim() : fallback;
+  }
+
+  // STEP 1: Show confirmation screen
+  function submitForm() {
+    if (running) return;
+
+    const name    = or(document.getElementById('f-name').value, 'María');
+    const last    = or(document.getElementById('f-last').value, 'García');
+    const email   = or(document.getElementById('f-email').value, 'maria@empresa.com');
+    const phone   = or(document.getElementById('f-phone').value, '+506 8888-0000');
+    const company = or(document.getElementById('f-company').value, 'Demo Corp S.A.');
+    const sector  = document.getElementById('f-sector').value || 'Servicios profesionales';
+    const size    = document.getElementById('f-size').value || '11 – 50 personas';
+    const process = or(document.getElementById('f-process').value, '—');
+
+    cachedSector = sector;
+    cachedSize = size;
+    cachedScore = getScore(sector, size);
+
+    // Fill confirmation card
+    document.getElementById('cv-name').textContent    = name + ' ' + last;
+    document.getElementById('cv-email').textContent   = email;
+    document.getElementById('cv-phone').textContent   = phone;
+    document.getElementById('cv-company').textContent = company;
+    document.getElementById('cv-sector').textContent  = sector || '—';
+    document.getElementById('cv-size').textContent    = size || '—';
+    const procEl = document.getElementById('cv-process');
+    procEl.textContent = process;
+    procEl.className = process === '—' ? 'confirm-val empty' : 'confirm-val';
+
+    // Score badge
+    document.getElementById('cv-score').textContent = cachedScore + '/100';
+    const priority = cachedScore > 80 ? 'ALTA PRIORIDAD' : cachedScore > 60 ? 'MEDIA' : 'BAJA';
+    document.getElementById('cv-priority').textContent = priority;
+
+    // Switch to confirmation view
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('formConfirm').classList.add('show');
+
+    document.getElementById('statusBadge').textContent = '● VERIFICANDO DATOS';
+    document.getElementById('statusBadge').style.color = 'var(--yellow)';
+    document.getElementById('statusBadge').style.borderColor = 'rgba(251,191,36,.3)';
+    document.getElementById('statusBadge').style.background = 'rgba(251,191,36,.1)';
+  }
+
+  // Back to form
+  function goBackToForm() {
+    document.getElementById('formConfirm').classList.remove('show');
+    document.getElementById('formArea').style.display = 'block';
+    document.getElementById('statusBadge').textContent = '● ESPERANDO LEAD';
+    document.getElementById('statusBadge').style.color = '';
+    document.getElementById('statusBadge').style.borderColor = '';
+    document.getElementById('statusBadge').style.background = '';
+  }
+
+  // STEP 2: Actually trigger the pipeline
+  function confirmAndSend() {
+    running = true;
+    document.getElementById('formConfirm').classList.remove('show');
+    document.getElementById('formSuccess').classList.add('show');
+
+    document.getElementById('statusBadge').textContent = '● PIPELINE ACTIVO';
+    document.getElementById('statusBadge').style.color = 'var(--yellow)';
+    document.getElementById('statusBadge').style.borderColor = 'rgba(251,191,36,.3)';
+    document.getElementById('statusBadge').style.background = 'rgba(251,191,36,.1)';
+
+    startTime = Date.now();
+    timerInterval = setInterval(updateTimer, 100);
+
+    STEP_DELAYS.forEach((delay, i) => {
+      setTimeout(() => activateStep(i), delay);
+    });
+
+    setTimeout(() => {
+      clearInterval(timerInterval);
+      const total = ((Date.now() - startTime) / 1000).toFixed(1);
+      document.getElementById('totalTime').textContent = total + 's';
+
+      document.getElementById('sum-time').textContent = total + 's';
+      document.getElementById('sum-score').textContent = cachedScore + '/100 · ' + (cachedScore > 80 ? 'ALTA PRIORIDAD' : cachedScore > 60 ? 'MEDIA' : 'BAJA');
+
+      const box = document.getElementById('summaryBox');
+      box.classList.add('show');
+      setTimeout(() => box.classList.add('visible'), 50);
+
+      document.getElementById('resetBtn').classList.add('show');
+      document.getElementById('statusBadge').textContent = '✓ PIPELINE COMPLETADO';
+      document.getElementById('statusBadge').style.color = 'var(--green)';
+      document.getElementById('statusBadge').style.borderColor = 'rgba(74,222,128,.3)';
+      document.getElementById('statusBadge').style.background = 'rgba(74,222,128,.1)';
+    }, STEP_DELAYS[STEP_DELAYS.length - 1] + 1200);
+  }
+
+  function showWhatsAppPreview() {
+    const name    = document.getElementById('cv-name').textContent  || 'María García';
+    const company = document.getElementById('cv-company').textContent || 'su empresa';
+    const toast = document.getElementById('waToast');
+    document.getElementById('waMsg').innerHTML =
+      `Hola ${name.split(' ')[0]} 👋\n\nGracias por tu interés en <strong>Autovoid</strong>. Recibimos tu solicitud de <strong>${company}</strong>.\n\nUn especialista te contactará en las próximas horas para coordinar una llamada de diagnóstico gratuita.\n\n¡Nos vemos pronto! 🚀`;
+    document.getElementById('waTime').textContent = new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'});
+    toast.classList.add('show');
+    // Auto-hide after 8s
+    setTimeout(() => toast.classList.remove('show'), 8000);
+  }
+
+  function closeWaToast() {
+    document.getElementById('waToast').classList.remove('show');
+  }
+
+  function resetDemo() {
+    running = false;
+    clearInterval(timerInterval);
+    startTime = null;
+    cachedScore = 0;
+
+    document.getElementById('waToast').classList.remove('show');
+    document.getElementById('totalTime').textContent = '0.0s';
+    document.getElementById('formArea').style.display = 'block';
+    document.getElementById('formConfirm').classList.remove('show');
+    document.getElementById('formSuccess').classList.remove('show');
+    document.getElementById('submitBtn').disabled = false;
+
+    document.getElementById('statusBadge').textContent = '● ESPERANDO LEAD';
+    document.getElementById('statusBadge').style.color = '';
+    document.getElementById('statusBadge').style.borderColor = '';
+    document.getElementById('statusBadge').style.background = '';
+
+    document.getElementById('resetBtn').classList.remove('show');
+    const box = document.getElementById('summaryBox');
+    box.classList.remove('show', 'visible');
+
+    for (let i = 0; i < 7; i++) {
+      const step = document.getElementById('s' + i);
+      step.classList.remove('active', 'done');
+      const badge = document.getElementById('b' + i);
+      badge.className = 'step-badge badge-pending';
+      badge.textContent = 'EN ESPERA';
+      document.getElementById('t' + i).textContent = '';
+    }
+  }
+</script>
+
+<!-- WHATSAPP TOAST -->
+<div class="wa-toast" id="waToast">
+  <div class="wa-toast-head">
+    <div class="wa-toast-ava">💬</div>
+    <div>
+      <div class="wa-toast-name">WhatsApp Business · Autovoid</div>
+      <div class="wa-toast-app">MENSAJE ENVIADO AUTOMÁTICAMENTE</div>
+    </div>
+    <button class="wa-close" onclick="closeWaToast()">×</button>
+  </div>
+  <div class="wa-toast-body">
+    <div class="wa-bubble" id="waMsg"></div>
+    <div class="wa-meta">
+      <span class="wa-time" id="waTime"></span>
+      <span class="wa-check">✓✓</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+# ============================================================
+# AUTOVOID — robots.txt
+# ============================================================
+# Le dice a los buscadores (Google, Bing, etc.) qué pueden
+# rastrear y dónde encontrar el mapa del sitio.
+# ============================================================
+
+# Permitir a TODOS los bots rastrear todo el sitio público
+User-agent: *
+Allow: /
+
+# Bloquear archivos administrativos o internos (si tenés)
+Disallow: /admin.html
+Disallow: /design-v2.html
+Disallow: /workflows/
+
+# Ubicación del sitemap
+Sitemap: https://autovoid.tech/sitemap.xml

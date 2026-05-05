@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autovoid — Automatización con IA para empresas</title>
+  <meta name="description" content="Autovoid implementa sistemas de automatización e inteligencia artificial que eliminan procesos manuales, reducen errores y liberan el tiempo de tu equipo. Resultados medibles en 6 a 12 semanas." />
+  <meta property="og:title" content="Autovoid — Automatización con IA para empresas" />
+  <meta property="og:description" content="Identificamos, diseñamos e implementamos sistemas de IA que eliminan cuellos de botella operativos. Costa Rica · LATAM." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ====================================================
+       RESET & VARIABLES
+    ==================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #060606;
+      --bg2:       #0d0d0d;
+      --bg3:       #111111;
+      --bg4:       #161616;
+      --border:    #1c1c1c;
+      --border2:   #282828;
+      --txt:       #efefef;
+      --txt2:      #767676;
+      --txt3:      #3e3e3e;
+      --white:     #ffffff;
+      --dim:       rgba(255,255,255,0.055);
+      --glow:      rgba(255,255,255,0.07);
+      --green:     #4ade80;
+      --whatsapp:  #25D366;
+      --r:         12px;
+      --r2:        8px;
+      --ease:      cubic-bezier(0.4, 0, 0.2, 1);
+      --t:         0.22s;
+      --font:      'Inter', system-ui, sans-serif;
+      --display:   'Space Grotesk', system-ui, sans-serif;
+      --mono:      'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1,h2,h3,h4 {
+      font-family: var(--display);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    /* ====================================================
+       UTILITIES
+    ==================================================== */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+    section { padding: 120px 0; position: relative; }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .label::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1px;
+      background: var(--txt3);
+    }
+
+    /* ====================================================
+       BUTTONS
+    ==================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: var(--r2);
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all var(--t) var(--ease);
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--white); color: var(--bg); }
+    .btn-primary:hover { background: #ddd; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,255,255,.1); }
+    .btn-outline { background: transparent; color: var(--txt); border: 1px solid var(--border2); }
+    .btn-outline:hover { border-color: var(--txt2); background: var(--dim); }
+
+    /* ====================================================
+       GRID BACKGROUND
+    ==================================================== */
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 52px 52px;
+      opacity: .35;
+      pointer-events: none;
+    }
+    .grid-fade {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 50%, transparent 20%, var(--bg) 75%);
+      pointer-events: none;
+    }
+
+    /* ====================================================
+       NAVIGATION
+    ==================================================== */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 1000;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      border-bottom: 1px solid transparent;
+      transition: all var(--t) var(--ease);
+    }
+    nav.scrolled {
+      background: rgba(6,6,6,.88);
+      border-bottom-color: var(--border);
+      backdrop-filter: blur(20px);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      color: var(--txt);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--txt3); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--txt2);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .nav-links a:hover { color: var(--txt); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* ====================================================
+       HERO
+    ==================================================== */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 130px 0 100px;
+      overflow: hidden;
+    }
+    .hero-content { max-width: 820px; position: relative; z-index: 1; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 14px;
+      background: var(--dim);
+      border: 1px solid var(--border2);
+      border-radius: 100px;
+      margin-bottom: 36px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--txt2);
+      font-family: var(--mono);
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .hero-title {
+      font-size: clamp(52px, 7.5vw, 96px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -.04em;
+      margin-bottom: 26px;
+      color: var(--txt);
+    }
+    .hero-title .dim { color: var(--txt3); }
+
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--txt2);
+      max-width: 590px;
+      margin-bottom: 44px;
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 72px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      padding-top: 52px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-val {
+      font-family: var(--display);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: var(--txt);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--txt3);
+      margin-top: 3px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* Decorative panel — right side */
+    .hero-panel {
+      position: absolute;
+      right: -40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 420px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      opacity: .5;
+      pointer-events: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--txt2);
+    }
+    .panel-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .panel-row:last-child { border-bottom: none; }
+    .panel-green { color: var(--green); }
+    .panel-label { font-size: 11px; color: var(--txt3); margin-bottom: 16px; letter-spacing: .1em; }
+
+    /* ====================================================
+       SECTION HEADER
+    ==================================================== */
+    .sh { display: flex; flex-direction: column; gap: 18px; margin-bottom: 64px; }
+    .sh h2 { font-size: clamp(34px, 4.5vw, 52px); font-weight: 700; letter-spacing: -.03em; }
+    .sh p { font-size: 15.5px; color: var(--txt2); max-width: 520px; line-height: 1.75; }
+
+    /* ====================================================
+       TILED GRIDS
+    ==================================================== */
+    .tile-grid {
+      display: grid;
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+    .tile-grid.col4 { grid-template-columns: repeat(4, 1fr); }
+    .tile-grid.col3 { grid-template-columns: repeat(3, 1fr); }
+    .tile-grid.col2 { grid-template-columns: repeat(2, 1fr); }
+    .tile-grid.col5 { grid-template-columns: repeat(5, 1fr); }
+
+    .tile {
+      background: var(--bg3);
+      padding: 32px;
+      transition: background var(--t);
+    }
+    .tile:hover { background: var(--bg4); }
+
+    /* ====================================================
+       PROBLEMS
+    ==================================================== */
+    .prob-icon {
+      width: 42px; height: 42px;
+      border: 1px solid var(--border2);
+      border-radius: var(--r2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 19px;
+      margin-bottom: 20px;
+    }
+    .prob-title { font-size: 14.5px; font-weight: 600; margin-bottom: 8px; font-family: var(--display); letter-spacing: -.01em; }
+    .prob-desc { font-size: 12.5px; color: var(--txt2); line-height: 1.65; }
+
+    /* ====================================================
+       SERVICES
+    ==================================================== */
+    .svc-num { font-family: var(--mono); font-size: 10px; color: var(--txt3); letter-spacing: .1em; margin-bottom: 4px; }
+    .svc-name { font-size: 17px; font-weight: 600; font-family: var(--display); letter-spacing: -.02em; margin-bottom: 12px; }
+    .svc-desc { font-size: 13px; color: var(--txt2); line-height: 1.7; flex: 1; margin-bottom: 16px; }
+    .svc-bullet { font-size: 11.5px; color: var(--txt3); line-height: 2.0; }
+    .svc-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt3);
+    }
+    .tile.svc { display: flex; flex-direction: column; }
+    .tile.svc::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--glow), transparent);
+      opacity: 0;
+      transition: opacity var(--t);
+    }
+    .tile.svc { position: relative; }
+    .tile.svc:hover::after { opacity: 1; }
+
+    /* ====================================================
+       PROCESS STEPS
+    ==================================================== */
+    .step-num { font-family: var(--mono); font-size: 10px; color: var(--txt3); letter-spacing: .1em; margin-bottom: 20px; }
+    .step-title { font-size: 15px; font-weight: 600; font-family: var(--display); letter-spacing: -.01em; margin-bottom: 12px; }
+    .step-desc { font-size: 12.5px; color: var(--txt2); line-height: 1.68; }
+    .step-dur {
+      margin-top: 20px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt3);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ====================================================
+       USE CASES
+    ==================================================== */
+    .case-tag { font-family: var(--mono); font-size: 10px; color: var(--txt3); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+    .case-title { font-size: 19px; font-weight: 600; font-family: var(--display); letter-spacing: -.02em; margin-bottom: 12px; }
+    .case-desc { font-size: 13px; color: var(--txt2); line-height: 1.7; margin-bottom: 16px; }
+    .case-result {
+      padding: 12px 16px;
+      background: var(--dim);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      font-size: 12.5px;
+      color: var(--txt2);
+    }
+    .case-result strong { color: var(--txt); font-weight: 600; }
+
+    /* ====================================================
+       BENEFITS
+    ==================================================== */
+    #benefits { background: var(--bg2); }
+    .ben-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; margin-top: 64px; }
+    .ben-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+    }
+    .bstat { background: var(--bg3); padding: 36px 30px; }
+    .bstat-val {
+      font-family: var(--display); font-size: 38px; font-weight: 700;
+      letter-spacing: -.04em; color: var(--txt); line-height: 1; margin-bottom: 8px;
+    }
+    .bstat-lbl { font-size: 12px; color: var(--txt2); line-height: 1.5; }
+
+    .ben-list { display: flex; flex-direction: column; gap: 22px; }
+    .ben-item { display: flex; gap: 16px; align-items: flex-start; }
+    .ben-check {
+      width: 20px; height: 20px;
+      border: 1px solid var(--border2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; flex-shrink: 0; margin-top: 3px;
+      color: var(--txt3);
+    }
+    .ben-text { font-size: 14.5px; color: var(--txt2); line-height: 1.65; }
+    .ben-text strong { color: var(--txt); font-weight: 600; }
+
+    /* ====================================================
+       AI SECTION
+    ==================================================== */
+    #ai { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .ai-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .ai-desc { font-size: 15px; color: var(--txt2); line-height: 1.78; margin-bottom: 20px; }
+    .tags { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 12px; font-weight: 500; color: var(--txt2);
+      font-family: var(--mono); width: fit-content;
+    }
+    .tag-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+    .agents {
+      display: flex; flex-direction: column;
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+    }
+    .agent {
+      background: var(--bg3);
+      padding: 18px 22px;
+      display: flex; align-items: center; gap: 14px;
+      transition: background var(--t);
+    }
+    .agent:hover { background: var(--bg4); }
+    .agent-icon {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border2); border-radius: var(--r2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .agent-name { font-size: 13.5px; font-weight: 600; font-family: var(--display); letter-spacing: -.01em; }
+    .agent-desc { font-size: 11.5px; color: var(--txt2); margin-top: 2px; }
+    .agent-status {
+      margin-left: auto;
+      font-family: var(--mono); font-size: 10px;
+      color: var(--txt3); padding: 3px 9px;
+      border: 1px solid var(--border); border-radius: 100px;
+      flex-shrink: 0;
+    }
+
+    /* ====================================================
+       FAQ
+    ==================================================== */
+    .faq-list {
+      display: flex; flex-direction: column;
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+      margin-top: 64px;
+    }
+    .faq-item { background: var(--bg3); }
+    .faq-q {
+      width: 100%; padding: 22px 28px;
+      background: none; border: none;
+      text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      color: var(--txt);
+      font-family: var(--display); font-size: 14.5px; font-weight: 600; letter-spacing: -.01em;
+      transition: color var(--t);
+    }
+    .faq-q:hover { color: var(--txt); }
+    .faq-ico {
+      width: 20px; height: 20px;
+      border: 1px solid var(--border2); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0; color: var(--txt3);
+      transition: transform var(--t);
+    }
+    .faq-a {
+      display: none; padding: 0 28px 22px;
+      font-size: 13.5px; color: var(--txt2); line-height: 1.75;
+    }
+    .faq-item.open .faq-ico { transform: rotate(45deg); }
+    .faq-item.open .faq-a { display: block; }
+
+    /* ====================================================
+       CTA
+    ==================================================== */
+    #cta { background: var(--bg2); padding: 160px 0; }
+    .cta-inner { max-width: 700px; margin: 0 auto; text-align: center; }
+    .cta-title { font-size: clamp(40px, 5.5vw, 68px); font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-bottom: 24px; }
+    .cta-sub { font-size: 16.5px; color: var(--txt2); line-height: 1.75; margin-bottom: 52px; }
+    .cta-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .cta-note { margin-top: 24px; font-size: 11px; color: var(--txt3); font-family: var(--mono); letter-spacing: .06em; }
+
+    /* ====================================================
+       FOOTER
+    ==================================================== */
+    footer { border-top: 1px solid var(--border); padding: 72px 0 44px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 60px; }
+    .footer-brand { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -.04em; color: var(--txt); margin-bottom: 14px; }
+    .footer-tag { font-size: 13px; color: var(--txt2); line-height: 1.65; max-width: 280px; }
+    .footer-socials { display: flex; gap: 14px; margin-top: 22px; }
+    .footer-socials a { font-size: 12.5px; color: var(--txt3); text-decoration: none; transition: color var(--t); }
+    .footer-socials a:hover { color: var(--txt2); }
+    .footer-col-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--txt3); margin-bottom: 20px; }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 13px; }
+    .footer-links a { font-size: 13px; color: var(--txt2); text-decoration: none; transition: color var(--t); }
+    .footer-links a:hover { color: var(--txt); }
+    .footer-bottom { padding-top: 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .footer-copy { font-size: 12px; color: var(--txt3); }
+    .footer-legal { display: flex; gap: 22px; }
+    .footer-legal a { font-size: 12px; color: var(--txt3); text-decoration: none; transition: color var(--t); }
+    .footer-legal a:hover { color: var(--txt2); }
+
+    /* ====================================================
+       CHAT WIDGET
+    ==================================================== */
+    .chat-widget { position: fixed; bottom: 26px; right: 26px; z-index: 9999; }
+
+    .chat-btn {
+      width: 56px; height: 56px;
+      border-radius: 50%; background: var(--white);
+      border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 32px rgba(255,255,255,.14);
+      transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+    }
+    .chat-btn:hover { transform: scale(1.07); box-shadow: 0 12px 40px rgba(255,255,255,.22); }
+    .chat-btn svg { width: 23px; height: 23px; color: var(--bg); }
+    .chat-badge {
+      position: absolute; top: -3px; right: -3px;
+      width: 14px; height: 14px;
+      background: var(--green); border-radius: 50%;
+      border: 2px solid var(--bg);
+    }
+
+    .chat-panel {
+      position: absolute; bottom: 70px; right: 0;
+      width: 375px; height: 520px;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 16px; overflow: hidden;
+      display: none; flex-direction: column;
+      box-shadow: 0 28px 80px rgba(0,0,0,.85);
+    }
+    .chat-panel.open { display: flex; animation: slideUp .22s var(--ease); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px) scale(.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .chat-head {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chat-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .chat-name { font-size: 13.5px; font-weight: 600; font-family: var(--display); }
+    .chat-online { font-size: 10.5px; color: var(--green); display: flex; align-items: center; gap: 4px; margin-top: 1px; }
+    .chat-online::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+    .chat-x { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--txt3); font-size: 20px; padding: 4px; transition: color var(--t); line-height: 1; }
+    .chat-x:hover { color: var(--txt); }
+
+    .chat-msgs {
+      flex: 1; overflow-y: auto; padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .chat-msgs::-webkit-scrollbar { width: 3px; }
+    .chat-msgs::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+    .msg { max-width: 86%; padding: 11px 15px; border-radius: 12px; font-size: 12.5px; line-height: 1.58; }
+    .msg-a { background: var(--bg3); border: 1px solid var(--border); color: var(--txt2); align-self: flex-start; border-radius: 4px 12px 12px 12px; }
+    .msg-u { background: var(--white); color: var(--bg); align-self: flex-end; font-weight: 500; border-radius: 12px 4px 12px 12px; }
+
+    .typing { display: flex; gap: 4px; align-items: center; padding: 11px 15px; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px 12px 12px 12px; width: fit-content; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--txt3); animation: typ 1.2s ease-in-out infinite; }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes typ { 0%,80%,100%{opacity:.3;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
+
+    .quick-reps { padding: 0 18px 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .qr {
+      padding: 5px 12px;
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 100px; font-size: 11.5px; color: var(--txt2);
+      cursor: pointer; transition: all var(--t); font-family: var(--font);
+    }
+    .qr:hover { border-color: var(--txt3); color: var(--txt); }
+
+    .chat-input-area {
+      padding: 14px 18px; border-top: 1px solid var(--border);
+      display: flex; gap: 8px;
+    }
+    .chat-input {
+      flex: 1; background: var(--bg3); border: 1px solid var(--border);
+      border-radius: var(--r2); padding: 10px 14px; font-size: 12.5px;
+      color: var(--txt); font-family: var(--font); outline: none; resize: none;
+      transition: border-color var(--t);
+    }
+    .chat-input:focus { border-color: var(--border2); }
+    .chat-input::placeholder { color: var(--txt3); }
+    .chat-send {
+      width: 36px; height: 36px; border-radius: var(--r2);
+      background: var(--white); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; align-self: flex-end;
+      transition: background var(--t);
+    }
+    .chat-send:hover { background: #ddd; }
+    .chat-send svg { width: 15px; height: 15px; color: var(--bg); }
+
+    /* ====================================================
+       WHATSAPP WIDGET (NEW)
+    ==================================================== */
+    .whatsapp-widget {
+      position: fixed;
+      bottom: 26px;
+      left: 26px;
+      z-index: 9999;
+    }
+
+    .whatsapp-btn {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--whatsapp);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 32px rgba(37, 211, 102, 0.32);
+      text-decoration: none;
+      transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+    }
+    .whatsapp-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--whatsapp);
+      opacity: 0.55;
+      z-index: -1;
+      animation: waPulse 2.4s ease-out infinite;
+    }
+    @keyframes waPulse {
+      0%   { transform: scale(1);   opacity: 0.55; }
+      70%  { transform: scale(1.5); opacity: 0;    }
+      100% { transform: scale(1.5); opacity: 0;    }
+    }
+    .whatsapp-btn:hover {
+      transform: scale(1.07);
+      box-shadow: 0 12px 40px rgba(37, 211, 102, 0.5);
+    }
+    .whatsapp-btn svg {
+      width: 28px;
+      height: 28px;
+      color: #fff;
+    }
+
+    .whatsapp-tooltip {
+      position: absolute;
+      left: 70px;
+      top: 50%;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      color: var(--txt);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-8px, -50%);
+      transition: opacity .22s ease, transform .22s ease;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+      font-family: var(--font);
+    }
+    .whatsapp-tooltip::before {
+      content: '';
+      position: absolute;
+      right: 100%;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-right-color: var(--border2);
+    }
+    .whatsapp-tooltip::after {
+      content: '';
+      position: absolute;
+      right: calc(100% - 1px);
+      top: 50%;
+      transform: translateY(-50%);
+      border: 6px solid transparent;
+      border-right-color: var(--bg3);
+    }
+    .whatsapp-widget:hover .whatsapp-tooltip {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+
+    /* ====================================================
+       TOAST
+    ==================================================== */
+    .toast {
+      position: fixed; bottom: 96px; right: 26px;
+      background: var(--bg3); border: 1px solid var(--border2);
+      border-radius: 14px; padding: 14px 18px;
+      max-width: 290px; display: flex; align-items: flex-start; gap: 12px;
+      box-shadow: 0 16px 48px rgba(0,0,0,.85);
+      animation: toastIn .35s var(--ease);
+      z-index: 9998;
+    }
+    @keyframes toastIn { from{opacity:0;transform:translateX(18px)} to{opacity:1;transform:translateX(0)} }
+    .toast-body strong { display: block; font-size: 13.5px; font-weight: 600; color: var(--txt); font-family: var(--display); margin-bottom: 3px; }
+    .toast-body p { font-size: 12px; color: var(--txt2); line-height: 1.5; }
+    .toast-close { margin-left: auto; background: none; border: none; color: var(--txt3); cursor: pointer; font-size: 16px; flex-shrink: 0; line-height: 1; transition: color var(--t); }
+    .toast-close:hover { color: var(--txt2); }
+
+    /* ====================================================
+       SCROLL ANIMATIONS
+    ==================================================== */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ====================================================
+       RESPONSIVE
+    ==================================================== */
+    @media (max-width: 1024px) {
+      .tile-grid.col4 { grid-template-columns: repeat(2, 1fr); }
+      .tile-grid.col3 { grid-template-columns: repeat(2, 1fr); }
+      .tile-grid.col5 { grid-template-columns: repeat(3, 1fr); }
+      .ben-layout { grid-template-columns: 1fr; gap: 48px; }
+      .ai-layout { grid-template-columns: 1fr; gap: 48px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+      .hero-panel { display: none; }
+    }
+    /* ====================================================
+       DEMO BUTTONS & MODALS
+    ==================================================== */
+    .demo-btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      width: 100%; margin-top: 14px; padding: 9px 16px;
+      background: transparent; border: 1px solid var(--border2);
+      border-radius: var(--r2); font-size: 12px; font-weight: 600;
+      color: var(--txt2); cursor: pointer; font-family: var(--font);
+      transition: all var(--t);
+    }
+    .demo-btn:hover { border-color: var(--white); color: var(--white); background: var(--dim); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,.88); backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity .22s var(--ease);
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--bg2); border: 1px solid var(--border2); border-radius: 16px;
+      width: 100%; max-width: 740px; max-height: 88vh; overflow-y: auto;
+      transform: translateY(18px) scale(.97); transition: transform .22s var(--ease);
+    }
+    .modal-box::-webkit-scrollbar { width: 4px; }
+    .modal-box::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+    .modal-overlay.open .modal-box { transform: translateY(0) scale(1); }
+    .modal-head {
+      padding: 24px 28px 0; display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 16px; position: sticky; top: 0;
+      background: var(--bg2); z-index: 1; padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+    .modal-sub { font-size: 11px; color: var(--txt3); margin-top: 4px; font-family: var(--mono); letter-spacing: .06em; }
+    .modal-close {
+      background: none; border: 1px solid var(--border); border-radius: 50%;
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--txt3); font-size: 18px; flex-shrink: 0;
+      transition: all var(--t); line-height: 1;
+    }
+    .modal-close:hover { border-color: var(--border2); color: var(--txt); }
+    .modal-body { padding: 24px 28px 28px; }
+
+    /* demo: chat */
+    .demo-chat { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+    .demo-chat-head {
+      padding: 13px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .demo-chat-ava { width: 30px; height: 30px; border-radius: 50%; background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .demo-chat-name { font-size: 13px; font-weight: 600; font-family: var(--display); }
+    .demo-chat-status { font-size: 10px; color: var(--green); display: flex; align-items: center; gap: 4px; margin-top: 1px; }
+    .demo-chat-status::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--green); }
+    .demo-chat-msgs { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 260px; }
+    .demo-msg {
+      max-width: 82%; padding: 10px 14px; border-radius: 12px; font-size: 12.5px; line-height: 1.55;
+      opacity: 0; transition: opacity .45s ease, transform .45s ease; transform: translateY(8px);
+    }
+    .demo-msg.show { opacity: 1; transform: translateY(0); }
+    .demo-msg-a { background: var(--bg4); border: 1px solid var(--border); color: var(--txt2); align-self: flex-start; border-radius: 4px 12px 12px 12px; }
+    .demo-msg-u { background: var(--white); color: var(--bg); align-self: flex-end; font-weight: 500; border-radius: 12px 4px 12px 12px; }
+    .demo-typing { display: flex; gap: 4px; align-items: center; padding: 10px 14px; background: var(--bg4); border: 1px solid var(--border); border-radius: 4px 12px 12px 12px; width: fit-content; opacity: 0; transition: opacity .3s; }
+    .demo-typing.show { opacity: 1; }
+
+    /* demo: flow */
+    .demo-flow { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 8px 0; }
+    .flow-node { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .flow-node-box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r2); padding: 12px 14px; font-size: 11px; font-weight: 600; color: var(--txt); text-align: center; min-width: 80px; }
+    .flow-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+    .flow-lbl { font-size: 9.5px; color: var(--txt3); font-family: var(--mono); letter-spacing: .04em; }
+    .flow-arr { color: var(--txt3); font-size: 16px; padding: 0 4px; align-self: center; margin-bottom: 20px; }
+    .flow-tag { font-size: 9.5px; color: var(--txt3); font-family: var(--mono); }
+
+    /* demo: dashboard */
+    .demo-dash { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 16px; }
+    .dash-card { background: var(--bg3); padding: 20px 22px; }
+    .dash-val { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: var(--txt); }
+    .dash-lbl { font-size: 11px; color: var(--txt3); margin-top: 4px; }
+    .dash-delta { font-size: 10.5px; font-family: var(--mono); margin-top: 6px; }
+    .dash-delta.up { color: var(--green); }
+    .dash-delta.dn { color: #f87171; }
+    .dash-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+    .dash-bar-fill { height: 100%; background: var(--white); border-radius: 2px; transition: width 1.2s ease; }
+
+    /* demo: audit table */
+    .audit-table { width: 100%; border-collapse: collapse; }
+    .audit-table th { font-size: 9.5px; font-family: var(--mono); letter-spacing: .1em; color: var(--txt3); text-transform: uppercase; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .audit-table td { padding: 11px 12px; font-size: 12.5px; color: var(--txt2); border-bottom: 1px solid var(--border); }
+    .audit-table tr:last-child td { border-bottom: none; }
+    .audit-badge { display: inline-flex; padding: 2px 8px; border-radius: 100px; font-size: 9.5px; font-weight: 700; font-family: var(--mono); }
+    .audit-badge.high { background: rgba(248,113,113,.1); color: #f87171; border: 1px solid rgba(248,113,113,.25); }
+    .audit-badge.med  { background: rgba(251,191,36,.1);  color: #fbbf24; border: 1px solid rgba(251,191,36,.25); }
+    .audit-badge.ok   { background: rgba(74,222,128,.1);  color: #4ade80; border: 1px solid rgba(74,222,128,.25); }
+    .audit-savings { font-family: var(--mono); font-size: 11px; color: var(--green); }
+
+    /* demo: integration */
+    .integ-flow { display: flex; flex-direction: column; gap: 10px; }
+    .integ-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .integ-chip { display: flex; align-items: center; gap: 7px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r2); padding: 8px 14px; font-size: 12px; font-weight: 500; color: var(--txt); white-space: nowrap; }
+    .integ-arrow { color: var(--txt3); font-size: 14px; flex-shrink: 0; }
+    .integ-status { font-family: var(--mono); font-size: 9.5px; color: var(--green); margin-left: auto; }
+
+    /* demo: monitor */
+    .monitor-grid { display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+    .monitor-row { background: var(--bg3); padding: 13px 18px; display: flex; align-items: center; gap: 12px; }
+    .mon-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .mon-dot.green  { background: var(--green);  box-shadow: 0 0 6px var(--green); }
+    .mon-dot.yellow { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+    .mon-name { font-size: 13px; font-weight: 500; flex: 1; }
+    .mon-meta { font-family: var(--mono); font-size: 10px; color: var(--txt3); }
+    .mon-val  { font-family: var(--mono); font-size: 11px; color: var(--txt2); }
+
+
+    @media (max-width: 768px) {
+      section { padding: 80px 0; }
+      .nav-links { display: none; }
+      .nav-actions { display: none; }
+      .tile-grid.col4,
+      .tile-grid.col3,
+      .tile-grid.col5 { grid-template-columns: 1fr; }
+      .tile-grid.col2 { grid-template-columns: 1fr; }
+      .ben-stats { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 14px; text-align: center; }
+      .hero-stats { flex-wrap: wrap; gap: 24px; }
+      .chat-panel { width: calc(100vw - 52px); right: -12px; }
+      .chat-widget { bottom: 20px; right: 20px; }
+      .whatsapp-widget { bottom: 20px; left: 20px; }
+      .whatsapp-btn { width: 52px; height: 52px; }
+      .whatsapp-btn svg { width: 26px; height: 26px; }
+      .whatsapp-widget:hover .whatsapp-tooltip { opacity: 0; }
+      #cta { padding: 100px 0; }
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .hero-actions .btn { width: 100%; justify-content: center; }
+      .cta-actions { flex-direction: column; align-items: center; }
+      .cta-actions .btn { width: 100%; max-width: 320px; justify-content: center; }
+      .demo-dash { grid-template-columns: 1fr 1fr; }
+      .demo-flow { gap: 2px; }
+      .flow-node-box { min-width: 65px; font-size: 10px; padding: 10px; }
+      .svc-actions { grid-template-columns: 1fr 1fr; }
+      .proc-before-after { grid-template-columns: 1fr; }
+      .wf-header { flex-direction: column; }
+      .modal-body { padding: 16px 16px 20px; }
+      .modal-head { padding: 18px 16px 0; }
+      .modal-box { border-radius: 12px; }
+      .integ-row { gap: 5px; }
+      .integ-chip { font-size: 11px; padding: 6px 10px; flex-shrink: 1; min-width: 0; white-space: normal; word-break: break-word; }
+      .integ-arrow { flex-shrink: 0; }
+      .integ-status { margin-left: 0; flex-basis: 100%; padding-top: 2px; font-size: 9px; }
+    }
+
+    /* ── Service card actions ───────────────────────── */
+    .svc-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .svc-tag { font-size:9.5px; font-family:var(--mono); color:var(--txt3); border:1px solid var(--border); border-radius:4px; padding:3px 7px; letter-spacing:.05em; }
+    .svc-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:14px; }
+    .svc-btn { font-size:10.5px; font-family:var(--mono); padding:8px 6px; border-radius:6px; cursor:pointer; border:1px solid var(--border); background:var(--bg3); color:var(--txt2); transition:all .2s; letter-spacing:.04em; }
+    .svc-btn:hover { border-color:var(--border2); color:var(--txt); }
+    .svc-btn-demo { border-color:var(--border2); color:var(--txt); background:var(--bg4); }
+    .svc-btn-wf { color:var(--green); border-color:rgba(74,222,128,.3); }
+    .svc-btn-wf:hover { background:rgba(74,222,128,.08); }
+    .svc-btn-cta { background:var(--txt); color:var(--bg); border-color:var(--txt); font-weight:600; }
+    .svc-btn-cta:hover { opacity:.88; }
+
+    /* ── Modal tabs ─────────────────────────────────── */
+    .modal-tabs { display:flex; border-bottom:1px solid var(--border); padding:0 28px; gap:2px; }
+    .modal-tab { font-size:11px; font-family:var(--mono); color:var(--txt3); padding:10px 16px; cursor:pointer; border-bottom:2px solid transparent; transition:all .18s; letter-spacing:.06em; background:none; border-top:none; border-left:none; border-right:none; }
+    .modal-tab:hover { color:var(--txt2); }
+    .modal-tab.active { color:var(--txt); border-bottom-color:var(--txt); }
+
+    /* ── Proceso tab ────────────────────────────────── */
+    .proc-steps { display:flex; flex-direction:column; gap:10px; margin:16px 0; }
+    .proc-step { display:flex; gap:14px; align-items:flex-start; }
+    .proc-step-num { font-family:var(--mono); font-size:10px; color:var(--txt3); min-width:24px; padding-top:2px; }
+    .proc-step-body { flex:1; }
+    .proc-step-title { font-size:12.5px; font-weight:600; color:var(--txt); margin-bottom:3px; }
+    .proc-step-desc { font-size:11.5px; color:var(--txt2); line-height:1.6; }
+    .proc-before-after { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+    .proc-col { padding:14px 16px; border-radius:var(--r2); border:1px solid var(--border); background:var(--bg3); }
+    .proc-col-label { font-size:9px; font-family:var(--mono); letter-spacing:.1em; margin-bottom:8px; }
+    .proc-col-label.before { color:#f87171; }
+    .proc-col-label.after { color:var(--green); }
+    .proc-col ul { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:5px; }
+    .proc-col ul li { font-size:11.5px; color:var(--txt2); }
+    .tool-chips { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+    .tool-chip { font-size:10px; font-family:var(--mono); padding:4px 10px; border:1px solid var(--border); border-radius:20px; color:var(--txt2); }
+
+    /* ── Workflow tab ───────────────────────────────── */
+    .wf-header { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:16px; padding:14px 16px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2); }
+    .wf-meta { flex:1; min-width:120px; }
+    .wf-meta-label { font-size:9px; font-family:var(--mono); color:var(--txt3); letter-spacing:.08em; margin-bottom:4px; }
+    .wf-meta-val { font-size:12px; color:var(--txt); }
+    .wf-nodes { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+    .wf-node-chip { font-size:10px; font-family:var(--mono); padding:4px 10px; background:var(--bg4); border:1px solid var(--border2); border-radius:4px; color:var(--txt2); }
+    .wf-trigger-chip { color:var(--green); border-color:rgba(74,222,128,.4); background:rgba(74,222,128,.06); }
+    .wf-vars { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2); padding:14px 16px; margin:12px 0; font-family:var(--mono); font-size:11px; color:var(--txt2); line-height:1.9; }
+    .wf-vars-label { font-size:9px; color:var(--txt3); letter-spacing:.08em; margin-bottom:8px; }
+    .wf-download-btn { display:flex; align-items:center; gap:8px; justify-content:center; width:100%; padding:12px; background:var(--bg4); border:1px solid var(--border2); border-radius:var(--r2); color:var(--txt); font-size:12px; font-family:var(--mono); cursor:pointer; transition:all .2s; margin-top:14px; }
+    .wf-download-btn:hover { border-color:var(--green); color:var(--green); }
+    .wf-logic { font-size:11.5px; color:var(--txt2); line-height:1.8; }
+    .wf-logic ol { padding-left:18px; margin:8px 0; }
+    .wf-logic ol li { margin-bottom:4px; }
+    .wf-creds { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+    .wf-cred { font-size:10px; padding:3px 8px; border:1px solid var(--border); border-radius:3px; color:var(--txt3); font-family:var(--mono); }
+
+  </style>
+
+  <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2797038870665156');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2797038870665156&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+
+</head>
+<body>
+
+<!-- ============================================================
+     NAVIGATION
+============================================================ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">Autovoid<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#problems">Problemas</a></li>
+      <li><a href="#services">Servicios</a></li>
+      <li><a href="#how">Proceso</a></li>
+      <li><a href="#cases">Casos de uso</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="#cta" class="btn btn-outline" style="padding:10px 20px;font-size:13px;">Agendar llamada</a>
+      <a href="#cta" class="btn btn-primary" style="padding:10px 20px;font-size:13px;">Diagnóstico gratuito →</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="grid-fade"></div>
+  <div class="container">
+    <div class="hero-content">
+
+      <div class="hero-badge">
+        <div class="badge-dot"></div>
+        Empresa de Automatización IA &nbsp;·&nbsp; Costa Rica &nbsp;·&nbsp; LATAM
+      </div>
+
+      <h1 class="hero-title">
+        Automatiza lo que<br><span class="dim">frena tu empresa.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Detectamos, diseñamos e implementamos sistemas de inteligencia artificial que eliminan procesos manuales, reducen errores y liberan el tiempo de tu equipo. Resultados medibles en 6 a 12 semanas.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#cta" class="btn btn-primary" style="font-size:15px;padding:15px 30px;">
+          Solicita tu diagnóstico gratuito
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#services" class="btn btn-outline" style="font-size:15px;padding:15px 30px;">Ver servicios</a>
+      </div>
+
+      <div class="hero-stats">
+        <div>
+          <div class="stat-val">70–85%</div>
+          <div class="stat-lbl">Reducción en procesos manuales</div>
+        </div>
+        <div>
+          <div class="stat-val">6–12 sem</div>
+          <div class="stat-lbl">A primeros resultados medibles</div>
+        </div>
+        <div>
+          <div class="stat-val">90 días</div>
+          <div class="stat-lbl">Soporte post-implementación</div>
+        </div>
+        <div>
+          <div class="stat-val">4–9 m</div>
+          <div class="stat-lbl">Payback típico de la inversión</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Decorative dashboard panel -->
+    <div class="hero-panel" aria-hidden="true">
+      <div class="panel-label">SYSTEM STATUS — AUTOVOID</div>
+      <div class="panel-row"><span>Lead Capture → CRM</span><span class="panel-green">● ACTIVE</span></div>
+      <div class="panel-row"><span>AI Agent — Comercial</span><span class="panel-green">● RUNNING</span></div>
+      <div class="panel-row"><span>WhatsApp Automation</span><span class="panel-green">● ACTIVE</span></div>
+      <div class="panel-row"><span>Proposal Generator</span><span class="panel-green">● ACTIVE</span></div>
+      <div class="panel-row"><span>Daily Business Digest</span><span class="panel-green">● SCHEDULED</span></div>
+      <div class="panel-row"><span>Uptime (30d avg)</span><span>99.97%</span></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     PROBLEMS
+============================================================ -->
+<section id="problems">
+  <div class="container">
+    <div class="sh">
+      <span class="label">El problema</span>
+      <h2>¿Tu equipo trabaja para los procesos,<br>o los procesos trabajan para tu equipo?</h2>
+      <p>La mayoría de empresas medianas pierden entre 20 y 40 horas semanales en tareas que debería hacer un sistema, no una persona.</p>
+    </div>
+
+    <div class="tile-grid col4">
+      <div class="tile fade-in">
+        <div class="prob-icon">⏳</div>
+        <div class="prob-title">Procesos manuales infinitos</div>
+        <div class="prob-desc">Tu equipo copia datos entre sistemas, llena planillas y envía correos que podrían automatizarse por completo.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">📉</div>
+        <div class="prob-title">Leads sin seguimiento</div>
+        <div class="prob-desc">Los prospectos llegan pero nadie los contacta a tiempo. El pipeline se llena de oportunidades frías y perdidas.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">🐌</div>
+        <div class="prob-title">Atención al cliente lenta</div>
+        <div class="prob-desc">Clientes esperan horas por respuestas que un agente inteligente podría dar en segundos, las 24 horas del día.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">🔌</div>
+        <div class="prob-title">Herramientas desconectadas</div>
+        <div class="prob-desc">CRM, WhatsApp, correo, ERP y hojas de cálculo sin integrarse. Cada sistema vive en su propio silo de datos.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">🌫️</div>
+        <div class="prob-title">Sin visibilidad en tiempo real</div>
+        <div class="prob-desc">Decisiones tomadas con datos de ayer o de la semana pasada. Sin dashboards actualizados al instante.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">⚠️</div>
+        <div class="prob-title">Errores humanos costosos</div>
+        <div class="prob-desc">Datos incorrectos, duplicados, facturas mal generadas. Los errores manuales cuestan tiempo, dinero y credibilidad.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">🔄</div>
+        <div class="prob-title">Operación que no escala</div>
+        <div class="prob-desc">Crecer significa contratar más personas para hacer más de lo mismo. El modelo colapsa antes de llegar a donde quieres.</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="prob-icon">🧩</div>
+        <div class="prob-title">Sin trazabilidad</div>
+        <div class="prob-desc">¿Quién hizo qué y cuándo? Los procesos dependen de memoria personal, no de sistemas documentados y auditables.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     SERVICES
+============================================================ -->
+<section id="services">
+  <div class="container">
+    <div class="sh">
+      <span class="label">Servicios</span>
+      <h2>Lo que implementamos</h2>
+      <p>Soluciones a medida, no plantillas genéricas. Cada implementación comienza con un diagnóstico real de tu operación.</p>
+    </div>
+
+    <div class="tile-grid col3">
+
+      <div class="tile svc fade-in">
+        <div class="svc-num">SVC — 01</div>
+        <div class="svc-name">Auditoría de Procesos</div>
+        <div class="svc-desc">Mapeamos tu operación completa: identificamos cuellos de botella, cuantificamos el tiempo perdido y entregamos un diagnóstico accionable con prioridades claras.</div>
+        <div class="svc-bullet">→ Mapa AS-IS de tus procesos<br>→ Identificación de ineficiencias clave<br>→ Propuesta de automatización priorizada</div>
+        <div class="svc-tags">
+          <span class="svc-tag">⬡ NIVEL: Media</span>
+          <span class="svc-tag">⏱ 1-2 semanas</span>
+          <span class="svc-tag">🏢 Servicios / Retail</span>
+        </div>
+        <div class="svc-footer"><span>1 – 2 semanas</span></div>
+        <div class="svc-actions" style="grid-template-columns:1fr 1fr;">
+          <button class="svc-btn svc-btn-demo" onclick="openDemo('svc01')">▶ Ver demo</button>
+          <button class="svc-btn svc-btn-cta" onclick="window.location.href='#cta'">→ Solicitar</button>
+        </div>
+      </div>
+
+      <div class="tile svc fade-in">
+        <div class="svc-num">SVC — 02</div>
+        <div class="svc-name">Automatización Operativa</div>
+        <div class="svc-desc">Eliminamos el trabajo repetitivo de tu operación. Flujos de aprobación, generación de documentos, reportes automáticos, notificaciones y sincronización de datos.</div>
+        <div class="svc-bullet">→ Flujos con n8n / Make.com<br>→ WhatsApp, correo, formularios<br>→ Automatización de documentos y facturas</div>
+        <div class="svc-tags">
+          <span class="svc-tag">⬡ NIVEL: Media-Alta</span>
+          <span class="svc-tag">⏱ 2-4 semanas</span>
+          <span class="svc-tag">🏢 Cualquier sector</span>
+        </div>
+        <div class="svc-footer"><span>2 – 4 semanas</span></div>
+        <div class="svc-actions" style="grid-template-columns:1fr 1fr;">
+          <button class="svc-btn svc-btn-demo" onclick="window.open('demo-leads.html','_blank')">▶ Ver demo</button>
+          <button class="svc-btn svc-btn-cta" onclick="window.location.href='#cta'">→ Solicitar</button>
+        </div>
+      </div>
+
+      <div class="tile svc fade-in">
+        <div class="svc-num">SVC — 03</div>
+        <div class="svc-name">Agentes de IA</div>
+        <div class="svc-desc">Creamos asistentes inteligentes especializados en tu negocio: atención al cliente 24/7, calificación de leads, soporte interno, generación de propuestas y reportes.</div>
+        <div class="svc-bullet">→ Agentes conversacionales entrenados en tu negocio<br>→ Calificación y captación de leads<br>→ Escalado inteligente a humano</div>
+        <div class="svc-tags">
+          <span class="svc-tag">⬡ NIVEL: Alta</span>
+          <span class="svc-tag">⏱ 3-6 semanas</span>
+          <span class="svc-tag">🏢 Ventas / Soporte</span>
+        </div>
+        <div class="svc-footer"><span>3 – 6 semanas</span></div>
+        <div class="svc-actions" style="grid-template-columns:1fr 1fr;">
+          <button class="svc-btn svc-btn-demo" onclick="window.open('demo-agente-ia.html','_blank')">▶ Ver demo</button>
+          <button class="svc-btn svc-btn-cta" onclick="window.location.href='#cta'">→ Solicitar</button>
+        </div>
+      </div>
+
+      <div class="tile svc fade-in">
+        <div class="svc-num">SVC — 04</div>
+        <div class="svc-name">Integraciones de Sistemas</div>
+        <div class="svc-desc">Conectamos las herramientas que ya usas sin reemplazar tu stack. CRM, ERP, WhatsApp Business, Shopify, formularios, hojas de cálculo — todo sincronizado.</div>
+        <div class="svc-bullet">→ APIs, webhooks, conectores personalizados<br>→ Sincronización en tiempo real<br>→ Sin dependencia de nuevos vendors</div>
+        <div class="svc-tags">
+          <span class="svc-tag">⬡ NIVEL: Media</span>
+          <span class="svc-tag">⏱ 1-3 semanas</span>
+          <span class="svc-tag">🏢 E-commerce / SaaS</span>
+        </div>
+        <div class="svc-footer"><span>1 – 3 semanas</span></div>
+        <div class="svc-actions" style="grid-template-columns:1fr 1fr;">
+          <button class="svc-btn svc-btn-demo" onclick="window.open('demo-autopiloto.html','_blank')">▶ Ver demo</button>
+          <button class="svc-btn svc-btn-cta" onclick="window.location.href='#cta'">→ Solicitar</button>
+        </div>
+      </div>
+
+      <div class="tile svc fade-in">
+        <div class="svc-num">SVC — 05</div>
+        <div class="svc-name">Dashboards & Reportes</div>
+        <div class="svc-desc">Visibilidad total de tu negocio en tiempo real. Métricas clave, KPIs operativos y reportes que se generan automáticamente cuando los necesitas, sin trabajo manual.</div>
+        <div class="svc-bullet">→ Dashboards ejecutivos en tiempo real<br>→ Reportes automáticos programados<br>→ Alertas inteligentes por umbral</div>
+        <div class="svc-tags">
+          <span class="svc-tag">⬡ NIVEL: Baja-Media</span>
+          <span class="svc-tag">⏱ 1-2 semanas</span>
+          <span class="svc-tag">🏢 Gerencia / Finanzas</span>
+        </div>
+        <div class="svc-footer"><span>1 – 2 semanas</span></div>
+        <div class="svc-actions" style="grid-template-columns:1fr 1fr;">
+          <button class="svc-btn svc-btn-demo" onclick="window.open('demo-dashboard.html','_blank')">▶ Ver demo</button>
+          <button class="svc-btn svc-btn-cta" onclick="window.location.href='#cta'">→ Solicitar</button>
+        </div>
+      </div>
+
+      <div class="tile svc fade-in">
+        <div class="svc-num">SVC — 06</div>
+        <div class="svc-name">Soporte & Mantenimiento</div>
+        <div class="svc-desc">Tus automatizaciones seguirán funcionando. Planes mensuales con monitoreo activo, mejoras continuas y soporte técnico dedicado. SLA garantizado por contrato.</div>
+        <div class="svc-bullet">→ Monitoreo 24/7 (plan Enterprise)<br>→ Ajustes y optimizaciones mensuales<br>→ Uptime SLA 99.5% – 99.95%</div>
+        <div class="svc-tags">
+          <span class="svc-tag">⬡ NIVEL: Baja</span>
+          <span class="svc-tag">⏱ Recurrente</span>
+          <span class="svc-tag">🏢 Todas las empresas</span>
+        </div>
+        <div class="svc-footer"><span>Recurrente</span></div>
+        <div class="svc-actions" style="grid-template-columns:1fr 1fr;">
+          <button class="svc-btn svc-btn-demo" onclick="openDemo('svc06')">▶ Ver demo</button>
+          <button class="svc-btn svc-btn-cta" onclick="window.location.href='#cta'">→ Solicitar</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     HOW WE WORK
+============================================================ -->
+<section id="how" style="background:var(--bg2);">
+  <div class="container">
+    <div class="sh">
+      <span class="label">Proceso</span>
+      <h2>Sin sorpresas.<br>Sin proyectos eternos.</h2>
+      <p>Un proceso de 5 fases que garantiza implementaciones predecibles, medibles y adoptadas por tu equipo desde el primer día.</p>
+    </div>
+
+    <div class="tile-grid col5">
+      <div class="tile fade-in">
+        <div class="step-num">FASE 01</div>
+        <div class="step-title">Discovery & Diagnóstico</div>
+        <div class="step-desc">Mapeamos tus procesos actuales, identificamos los cuellos de botella más costosos y cuantificamos el impacto real. El problema debe estar definido y firmado antes de escribir código.</div>
+        <div class="step-dur">⏱ 2 – 3 semanas</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="step-num">FASE 02</div>
+        <div class="step-title">Diseño & Arquitectura</div>
+        <div class="step-desc">Diseñamos la solución TO-BE, creamos el diagrama de arquitectura, especificamos integraciones y obtenemos tu aprobación antes de construir. Sin sorpresas de alcance.</div>
+        <div class="step-dur">⏱ 1 – 2 semanas</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="step-num">FASE 03</div>
+        <div class="step-title">Implementación</div>
+        <div class="step-desc">Construimos los flujos de automatización, integramos con tus sistemas existentes y configuramos los agentes de IA en ambiente de staging. Iteramos rápido.</div>
+        <div class="step-dur">⏱ 4 – 6 semanas</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="step-num">FASE 04</div>
+        <div class="step-title">Testing & QA</div>
+        <div class="step-desc">Pruebas en paralelo: el sistema nuevo corre junto al proceso manual hasta confirmar que supera el desempeño en todos los escenarios. Incluye edge cases y validación de carga.</div>
+        <div class="step-dur">⏱ 1 semana</div>
+      </div>
+      <div class="tile fade-in">
+        <div class="step-num">FASE 05</div>
+        <div class="step-title">Entrega & Soporte</div>
+        <div class="step-desc">Entrenamos a tu equipo, entregamos documentación completa y damos 90 días de soporte post-implementación. El proyecto termina cuando tu equipo lo ama.</div>
+        <div class="step-dur">⏱ 1 – 2 sem + 90 días</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     USE CASES
+============================================================ -->
+<section id="cases">
+  <div class="container">
+    <div class="sh">
+      <span class="label">Casos de uso</span>
+      <h2>Lo que ya estamos<br>automatizando.</h2>
+      <p>Implementaciones reales que reducen tiempo, eliminan errores y escalan operaciones sin contratar más personal.</p>
+    </div>
+
+    <div class="tile-grid col2">
+
+      <div class="tile fade-in">
+        <div class="case-tag">Ventas</div>
+        <div class="case-title">Seguimiento automático de leads</div>
+        <div class="case-desc">Cuando un prospecto llena un formulario, el sistema lo registra en el CRM, envía un WhatsApp personalizado, agenda una demo y notifica al vendedor. Todo en menos de 2 minutos, sin intervención humana.</div>
+        <div class="case-result"><strong>Resultado típico:</strong> Tasa de respuesta 3× mayor. 0 leads sin contactar en las primeras 24 horas.</div>
+      </div>
+
+      <div class="tile fade-in">
+        <div class="case-tag">Atención al Cliente</div>
+        <div class="case-title">Recepción virtual 24/7</div>
+        <div class="case-desc">Un agente de IA responde consultas frecuentes, califica prospectos, agenda citas y escala a humano solo cuando es necesario. Disponible en WhatsApp, web y correo electrónico.</div>
+        <div class="case-result"><strong>Resultado típico:</strong> 70% de consultas resueltas sin intervención humana. Atención disponible las 24 horas, 7 días.</div>
+      </div>
+
+      <div class="tile fade-in">
+        <div class="case-tag">Operaciones</div>
+        <div class="case-title">Reportes ejecutivos automáticos</div>
+        <div class="case-desc">Cada lunes a las 8am, el equipo directivo recibe un resumen de KPIs: ventas, proyectos, tickets, finanzas. Generado automáticamente desde múltiples fuentes. Sin trabajo manual de nadie.</div>
+        <div class="case-result"><strong>Resultado típico:</strong> 6–8 horas de trabajo manual eliminadas por semana. Datos siempre actualizados y confiables.</div>
+      </div>
+
+      <div class="tile fade-in">
+        <div class="case-tag">Administración</div>
+        <div class="case-title">Onboarding de clientes automatizado</div>
+        <div class="case-desc">Contrato firmado → genera carpeta en Drive, crea proyecto en el PM, envía correo de bienvenida con accesos y programa la primera llamada. Todo sin que nadie toque un botón.</div>
+        <div class="case-result"><strong>Resultado típico:</strong> Onboarding en 5 minutos en lugar de 2 días. Experiencia del cliente consistente y profesional.</div>
+      </div>
+
+      <div class="tile fade-in">
+        <div class="case-tag">E-commerce</div>
+        <div class="case-title">Sincronización de inventario multicanal</div>
+        <div class="case-desc">Pedidos de múltiples canales (Shopify, Mercado Libre, web propia) sincronizados en tiempo real con el inventario. Alertas automáticas de stock bajo. Cero discrepancias entre canales.</div>
+        <div class="case-result"><strong>Resultado típico:</strong> Errores de inventario reducidos de 8% a menos de 0.5%. Tiempo manual de gestión eliminado.</div>
+      </div>
+
+      <div class="tile fade-in">
+        <div class="case-tag">Comercial</div>
+        <div class="case-title">Clasificación inteligente de prospectos</div>
+        <div class="case-desc">El sistema analiza el perfil de cada lead (empresa, cargo, industria, comportamiento en el sitio), lo puntúa automáticamente y prioriza la agenda del equipo comercial hacia los mejores prospectos.</div>
+        <div class="case-result"><strong>Resultado típico:</strong> Equipo comercial enfocado en el 20% de leads con 80% del potencial de cierre real.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     BENEFITS
+============================================================ -->
+<section id="benefits">
+  <div class="container">
+    <div class="sh">
+      <span class="label">Beneficios</span>
+      <h2>Más tiempo. Menos errores.<br>Más control.</h2>
+    </div>
+    <div class="ben-layout">
+      <div>
+        <p style="font-size:15px;color:var(--txt2);line-height:1.78;margin-bottom:36px;">No vendemos automatización por vender. Cada proyecto debe tener ROI medible en menos de 12 semanas. Si no lo hay, te lo decimos antes de firmar.</p>
+        <div class="ben-list">
+          <div class="ben-item fade-in">
+            <div class="ben-check">✓</div>
+            <div class="ben-text"><strong>Resultados medibles desde la semana 1.</strong> Definimos baseline del problema antes, métricas claras después. Nada de promesas sin números.</div>
+          </div>
+          <div class="ben-item fade-in">
+            <div class="ben-check">✓</div>
+            <div class="ben-text"><strong>Sin reemplazar tu stack tecnológico.</strong> Nos adaptamos a lo que ya usas. No forzamos plataformas ni creamos dependencia de nuevos vendors.</div>
+          </div>
+          <div class="ben-item fade-in">
+            <div class="ben-check">✓</div>
+            <div class="ben-text"><strong>Escalabilidad desde el día 1.</strong> Los sistemas se construyen para crecer sin reescribirse cuando tu volumen aumente.</div>
+          </div>
+          <div class="ben-item fade-in">
+            <div class="ben-check">✓</div>
+            <div class="ben-text"><strong>Obsesión por la adopción.</strong> No entregamos y desaparecemos. 90 días de soporte hasta que tu equipo opere el sistema con confianza.</div>
+          </div>
+          <div class="ben-item fade-in">
+            <div class="ben-check">✓</div>
+            <div class="ben-text"><strong>Costo fijo, sin sorpresas.</strong> Proyecto con precio cerrado. Sin horas adicionales ni alcances que se expanden silenciosamente.</div>
+          </div>
+          <div class="ben-item fade-in">
+            <div class="ben-check">✓</div>
+            <div class="ben-text"><strong>Diagnóstico + implementación, no solo consultoría.</strong> El mismo equipo que diagnostica, construye. Coherencia total de la idea a producción.</div>
+          </div>
+        </div>
+      </div>
+      <div class="ben-stats">
+        <div class="bstat fade-in">
+          <div class="bstat-val">70–85%</div>
+          <div class="bstat-lbl">Reducción de tiempo en procesos manuales</div>
+        </div>
+        <div class="bstat fade-in">
+          <div class="bstat-val">4–9m</div>
+          <div class="bstat-lbl">Payback típico de la inversión</div>
+        </div>
+        <div class="bstat fade-in">
+          <div class="bstat-val">24/7</div>
+          <div class="bstat-lbl">Capacidad operativa sin aumentar headcount</div>
+        </div>
+        <div class="bstat fade-in">
+          <div class="bstat-val">90d</div>
+          <div class="bstat-lbl">Soporte post-implementación incluido</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     AI SECTION
+============================================================ -->
+<section id="ai">
+  <div class="container">
+    <div class="ai-layout">
+      <div>
+        <span class="label">Inteligencia Artificial</span>
+        <h2 style="margin-top:18px;margin-bottom:24px;">No son bots.<br>Son sistemas inteligentes<br>conectados a tu negocio.</h2>
+        <p class="ai-desc">La IA que implementamos no es un chatbot genérico comprado en una tienda de templates. Son agentes especializados que conocen tu operación, tu catálogo, tus procesos y el contexto de cada cliente.</p>
+        <p class="ai-desc">Razonan. Toman decisiones. Activan automatizaciones. Y saben exactamente cuándo escalar a un humano.</p>
+        <div class="tags">
+          <div class="tag"><div class="tag-dot"></div>Conectados a tu CRM, WhatsApp y correo</div>
+          <div class="tag"><div class="tag-dot"></div>Capturan leads y califican prospectos en tiempo real</div>
+          <div class="tag"><div class="tag-dot"></div>Escalan a humano con contexto completo de la conversación</div>
+          <div class="tag"><div class="tag-dot"></div>Entrenados con el conocimiento de tu empresa</div>
+          <div class="tag"><div class="tag-dot"></div>Compatibles con Claude API, OpenAI y modelos abiertos</div>
+        </div>
+      </div>
+
+      <div>
+        <p style="font-size:11px;font-family:var(--mono);color:var(--txt3);margin-bottom:16px;letter-spacing:.1em;">TIPOS DE AGENTES QUE IMPLEMENTAMOS</p>
+        <div class="agents">
+          <div class="agent fade-in">
+            <div class="agent-icon">🎯</div>
+            <div>
+              <div class="agent-name">Agente Comercial</div>
+              <div class="agent-desc">Califica leads, responde consultas y agenda demos automáticamente</div>
+            </div>
+            <div class="agent-status">Disponible</div>
+          </div>
+          <div class="agent fade-in">
+            <div class="agent-icon">💬</div>
+            <div>
+              <div class="agent-name">Agente de Atención al Cliente</div>
+              <div class="agent-desc">Soporte 24/7 en WhatsApp, web y correo. Resuelve el 70% sin humano</div>
+            </div>
+            <div class="agent-status">Disponible</div>
+          </div>
+          <div class="agent fade-in">
+            <div class="agent-icon">📋</div>
+            <div>
+              <div class="agent-name">Agente de Propuestas</div>
+              <div class="agent-desc">Genera propuestas comerciales personalizadas en minutos</div>
+            </div>
+            <div class="agent-status">Disponible</div>
+          </div>
+          <div class="agent fade-in">
+            <div class="agent-icon">📊</div>
+            <div>
+              <div class="agent-name">Agente de Reportes</div>
+              <div class="agent-desc">Genera resúmenes ejecutivos y análisis de KPIs automáticamente</div>
+            </div>
+            <div class="agent-status">Disponible</div>
+          </div>
+          <div class="agent fade-in">
+            <div class="agent-icon">🔍</div>
+            <div>
+              <div class="agent-name">Agente de Diagnóstico</div>
+              <div class="agent-desc">Identifica cuellos de botella y prioriza oportunidades de mejora</div>
+            </div>
+            <div class="agent-status">Disponible</div>
+          </div>
+          <div class="agent fade-in">
+            <div class="agent-icon">✅</div>
+            <div>
+              <div class="agent-name">Agente QA Interno</div>
+              <div class="agent-desc">Valida automatizaciones antes de pasar a producción</div>
+            </div>
+            <div class="agent-status">Disponible</div>
+          </div>
+        </div>
+        <p style="font-size:11.5px;color:var(--txt3);margin-top:14px;text-align:center;">Implementamos el mismo sistema en tu empresa, entrenado con tu operación.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FAQ
+============================================================ -->
+<section id="faq">
+  <div class="container">
+    <div class="sh">
+      <span class="label">FAQ</span>
+      <h2>Preguntas frecuentes</h2>
+    </div>
+
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Cuánto tiempo tarda una implementación?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">Depende del alcance. Una integración simple puede estar lista en 1–2 semanas. Un proyecto de automatización operativa tarda 8–10 semanas. Proyectos con múltiples procesos y agentes de IA: 12–16 semanas. Siempre entregamos un cronograma detallado y aprobado antes de comenzar.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Tienen que reemplazar nuestras herramientas actuales?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">No. Una de nuestras diferencias clave es que nos adaptamos al stack que ya usas. Si tienes HubSpot, Shopify, WhatsApp Business, Google Workspace o cualquier otra herramienta con API, construimos sobre lo que ya existe. No forzamos plataformas ni creamos dependencia de nuevos vendors.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Cuál es el retorno de inversión esperado?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">Nuestro payback típico es de 4 a 9 meses. Lo calculamos antes de comenzar: medimos el costo del proceso manual actual (tiempo × salario × volumen) y lo comparamos contra el costo de implementación. Si el ROI no es convincente en el diagnóstico, te lo decimos antes de venderte el proyecto. No firmamos proyectos sin ROI justificado.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Qué pasa si algo falla después de implementar?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">Todos los proyectos incluyen 90 días de soporte post-implementación. Monitoreamos las automatizaciones, corregimos errores y optimizamos según el comportamiento real. Después de los 90 días, ofrecemos planes de mantenimiento mensual con SLAs de uptime garantizados (99.5% a 99.95% según plan).</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Para qué tamaño de empresa trabajan?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">Nuestro cliente ideal son empresas de 15 a 500 empleados en servicios profesionales, e-commerce, manufactura o startups tecnológicas en Costa Rica y Latinoamérica. Trabajamos con empresas que tienen procesos reales que escalar, no con negocios que buscan tecnología por moda o tendencia.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Necesito conocimientos técnicos para gestionar lo que implementan?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">No. Parte de nuestra obsesión por la adopción es que el equipo no técnico pueda operar y monitorear lo que implementamos. Entregamos dashboards simples, documentación completa y entrenamiento práctico. Si algo cambia en tu proceso, lo ajustamos en el plan de soporte.</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          ¿Cómo empieza el proceso?
+          <div class="faq-ico">+</div>
+        </button>
+        <div class="faq-a">Con una llamada de diagnóstico gratuita de ~45 minutos. Exploramos tus procesos actuales, identificamos los cuellos de botella más costosos y evaluamos si somos el fit correcto. Si hay oportunidad, te enviamos una propuesta detallada con alcance, ROI proyectado, cronograma y precio fijo. Sin compromiso de tu parte.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+<!-- ============================================================
+     CTA FINAL
+============================================================ -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner">
+      <span class="label" style="margin-bottom:28px;">Empieza hoy</span>
+      <h2 class="cta-title">Tu operación puede ser<br>3× más eficiente.<br><span style="color:var(--txt3);">Sin contratar más.</span></h2>
+      <p class="cta-sub">Agenda una llamada de diagnóstico gratuita. En 45 minutos identificamos dónde están tus mayores cuellos de botella y qué se puede automatizar primero con mayor ROI.</p>
+      <div class="cta-actions">
+        <a href="https://wa.me/50664391445?text=Hola%21%20Me%20interesa%20agendar%20un%20diagn%C3%B3stico%20gratuito%20con%20Autovoid"
+           target="_blank" rel="noopener noreferrer"
+           class="btn btn-primary"
+           style="font-size:15px;padding:16px 34px;background:var(--whatsapp);color:#fff;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          Escríbenos por WhatsApp
+        </a>
+        <a href="mailto:hola@autovoid.com" class="btn btn-outline" style="font-size:15px;padding:16px 34px;">
+          Escribirnos por correo
+        </a>
+      </div>
+      <p class="cta-note">SIN COMPROMISO &nbsp;·&nbsp; RESPUESTA EN MENOS DE 24H &nbsp;·&nbsp; COSTA RICA &amp; LATAM</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+
+      <div>
+        <div class="footer-brand">Autovoid.</div>
+        <p class="footer-tag">Automatización que realmente funciona. Identificamos, diseñamos e implementamos sistemas de IA para empresas que quieren operar mejor, no solo más rápido.</p>
+        <div class="footer-socials">
+          <a href="#">LinkedIn</a>
+          <a href="#">Instagram</a>
+          <a href="https://wa.me/50664391445" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a href="mailto:hola@autovoid.com">hola@autovoid.com</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Servicios</div>
+        <ul class="footer-links">
+          <li><a href="#services">Auditoría de Procesos</a></li>
+          <li><a href="#services">Automatización Operativa</a></li>
+          <li><a href="#services">Agentes de IA</a></li>
+          <li><a href="#services">Integraciones</a></li>
+          <li><a href="#services">Dashboards</a></li>
+          <li><a href="#services">Soporte & Mantenimiento</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Empresa</div>
+        <ul class="footer-links">
+          <li><a href="#how">Cómo trabajamos</a></li>
+          <li><a href="#cases">Casos de uso</a></li>
+          <li><a href="#ai">Tecnología IA</a></li>
+          <li><a href="#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Contacto</div>
+        <ul class="footer-links">
+          <li><a href="#cta">Diagnóstico gratuito</a></li>
+          <li><a href="https://wa.me/50664391445" target="_blank" rel="noopener noreferrer">WhatsApp +506 6439 1445</a></li>
+          <li><a href="mailto:hola@autovoid.com">hola@autovoid.com</a></li>
+          <li><a href="#">Costa Rica · LATAM</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Autovoid. Todos los derechos reservados.</div>
+      <div class="footer-legal">
+        <a href="#">Política de privacidad</a>
+        <a href="#">Términos de servicio</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ============================================================
+     DEMO MODALS
+============================================================ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeDemoOnBg(event)">
+  <div class="modal-box" id="modalBox">
+
+    <!-- SVC-01: Auditoría / Diagnóstico -->
+    <div id="demo-svc01" class="demo-panel" style="display:none;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Auditoría de Procesos</div>
+          <div class="modal-sub">SVC-01 &nbsp;·&nbsp; DIAGNÓSTICO REAL</div>
+        </div>
+        <button class="modal-close" onclick="closeDemo()">×</button>
+      </div>
+      <div class="modal-body">
+          <p style="font-size:13px;color:var(--txt2);margin-bottom:20px;line-height:1.7;">Así se ve un diagnóstico real. Mapeamos cada proceso, medimos el costo actual y entregamos prioridades claras con impacto estimado.</p>
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>Proceso</th>
+                <th>Tiempo/semana</th>
+                <th>Costo estimado</th>
+                <th>Automatable</th>
+                <th>Prioridad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Generación de facturas</td>
+                <td>8 h</td>
+                <td>$320/mes</td>
+                <td><span class="audit-savings">95%</span></td>
+                <td><span class="audit-badge high">CRÍTICA</span></td>
+              </tr>
+              <tr>
+                <td>Seguimiento de leads</td>
+                <td>12 h</td>
+                <td>$480/mes</td>
+                <td><span class="audit-savings">80%</span></td>
+                <td><span class="audit-badge high">CRÍTICA</span></td>
+              </tr>
+              <tr>
+                <td>Reportes semanales</td>
+                <td>6 h</td>
+                <td>$240/mes</td>
+                <td><span class="audit-savings">100%</span></td>
+                <td><span class="audit-badge med">ALTA</span></td>
+              </tr>
+              <tr>
+                <td>Onboarding clientes</td>
+                <td>4 h</td>
+                <td>$160/mes</td>
+                <td><span class="audit-savings">85%</span></td>
+                <td><span class="audit-badge med">ALTA</span></td>
+              </tr>
+              <tr>
+                <td>Respuestas FAQ clientes</td>
+                <td>10 h</td>
+                <td>$400/mes</td>
+                <td><span class="audit-savings">70%</span></td>
+                <td><span class="audit-badge ok">MEDIA</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="margin-top:20px;padding:16px 20px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-size:11px;color:var(--txt3);font-family:var(--mono);margin-bottom:4px;">AHORRO PROYECTADO</div>
+              <div style="font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--txt);">$1,600 <span style="font-size:14px;color:var(--txt3);">/mes</span></div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--txt3);font-family:var(--mono);margin-bottom:4px;">HORAS RECUPERADAS</div>
+              <div style="font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--green);">40h <span style="font-size:14px;color:var(--txt3);">/semana</span></div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--txt3);font-family:var(--mono);margin-bottom:4px;">PAYBACK ESTIMADO</div>
+              <div style="font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.03em;color:var(--txt);">5 <span style="font-size:14px;color:var(--txt3);">meses</span></div>
+            </div>
+          </div>
+          <p style="font-size:11px;color:var(--txt3);margin-top:12px;font-family:var(--mono);">* Diagnóstico basado en empresa de servicios profesionales de 20 personas. Los números reales se calculan durante la auditoría.</p>
+      </div>
+    </div>
+
+    <!-- SVC-06: Soporte / Monitor -->
+    <div id="demo-svc06" class="demo-panel" style="display:none;">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Soporte & Mantenimiento</div>
+          <div class="modal-sub">SVC-06 &nbsp;·&nbsp; PANEL DE MONITOREO EN TIEMPO REAL</div>
+        </div>
+        <button class="modal-close" onclick="closeDemo()">×</button>
+      </div>
+      <div class="modal-body">
+          <p style="font-size:13px;color:var(--txt2);margin-bottom:16px;line-height:1.7;">Así monitoreamos tus automatizaciones. Panel en tiempo real con estado de cada flujo, alertas automáticas y registro de ejecuciones.</p>
+          <div style="font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:12px;letter-spacing:.08em;">SYSTEM MONITOR — CLIENTE: EMPRESA DEMO S.A. · PLAN PRO</div>
+          <div class="monitor-grid">
+            <div class="monitor-row">
+              <div class="mon-dot green"></div>
+              <div class="mon-name">Lead Capture → CRM → WhatsApp</div>
+              <div class="mon-meta">2,341 ejecuciones hoy</div>
+              <div class="mon-val">99.98%</div>
+            </div>
+            <div class="monitor-row">
+              <div class="mon-dot green"></div>
+              <div class="mon-name">Agente IA — Atención al cliente</div>
+              <div class="mon-meta">847 conversaciones activas</div>
+              <div class="mon-val">100%</div>
+            </div>
+            <div class="monitor-row">
+              <div class="mon-dot green"></div>
+              <div class="mon-name">Facturación automática</div>
+              <div class="mon-meta">Última: hace 4 minutos</div>
+              <div class="mon-val">99.95%</div>
+            </div>
+            <div class="monitor-row">
+              <div class="mon-dot yellow"></div>
+              <div class="mon-name">Sync inventario Shopify ↔ ERP</div>
+              <div class="mon-meta">Latencia elevada — monitoreando</div>
+              <div class="mon-val">98.2%</div>
+            </div>
+            <div class="monitor-row">
+              <div class="mon-dot green"></div>
+              <div class="mon-name">Reporte ejecutivo semanal</div>
+              <div class="mon-meta">Próximo: lunes 08:00 AM</div>
+              <div class="mon-val">Programado</div>
+            </div>
+            <div class="monitor-row">
+              <div class="mon-dot green"></div>
+              <div class="mon-name">Clasificación de prospectos</div>
+              <div class="mon-meta">312 leads calificados esta semana</div>
+              <div class="mon-val">99.7%</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:140px;padding:14px 18px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);">
+              <div style="font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:6px;">UPTIME 30 DÍAS</div>
+              <div style="font-family:var(--display);font-size:22px;font-weight:700;color:var(--green);">99.96%</div>
+            </div>
+            <div style="flex:1;min-width:140px;padding:14px 18px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);">
+              <div style="font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:6px;">ALERTAS HOY</div>
+              <div style="font-family:var(--display);font-size:22px;font-weight:700;color:var(--txt);">1 <span style="font-size:13px;color:var(--txt3);">(warning)</span></div>
+            </div>
+            <div style="flex:1;min-width:140px;padding:14px 18px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);">
+              <div style="font-size:10px;color:var(--txt3);font-family:var(--mono);margin-bottom:6px;">EJECUCIONES HOY</div>
+              <div style="font-family:var(--display);font-size:22px;font-weight:700;color:var(--txt);">4,821</div>
+            </div>
+          </div>
+      </div>
+    </div>
+
+  </div><!-- .modal-box -->
+</div><!-- .modal-overlay -->
+
+
+<!-- ============================================================
+     WHATSAPP FLOATING BUTTON (NEW)
+============================================================ -->
+<div class="whatsapp-widget">
+  <a href="https://wa.me/50664391445?text=Hola%21%20Me%20interesa%20saber%20m%C3%A1s%20sobre%20los%20servicios%20de%20Autovoid"
+     class="whatsapp-btn"
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="Contactar por WhatsApp"
+     onclick="if(typeof fbq!=='undefined'){fbq('track','Contact',{method:'whatsapp'});}">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+    </svg>
+    <div class="whatsapp-tooltip">Escríbenos por WhatsApp</div>
+  </a>
+</div>
+
+
+<!-- ============================================================
+     CHAT WIDGET (n8n-ready)
+============================================================ -->
+<div class="chat-widget" id="chatWidget">
+
+  <!-- Panel -->
+  <div class="chat-panel" id="chatPanel">
+
+    <div class="chat-head">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-name">Asistente Autovoid</div>
+        <div class="chat-online">En línea ahora</div>
+      </div>
+      <button class="chat-x" onclick="closeChat()" aria-label="Cerrar chat">×</button>
+    </div>
+
+    <div class="chat-msgs" id="chatMsgs">
+      <div class="msg msg-a">Hola 👋 Soy el asistente de <strong>Autovoid</strong>. ¿En qué área opera tu empresa y qué procesos te están generando más fricción?</div>
+    </div>
+
+    <div class="quick-reps" id="quickReps">
+      <button class="qr" onclick="quickReply('Quiero un diagnóstico gratuito')">Diagnóstico gratuito</button>
+      <button class="qr" onclick="quickReply('¿Cuánto cuesta automatizar mis procesos?')">Ver precios</button>
+      <button class="qr" onclick="quickReply('Tengo procesos manuales que quiero automatizar')">Automatizar procesos</button>
+      <button class="qr" onclick="quickReply('Quiero hablar con el equipo')">Contactar equipo</button>
+    </div>
+
+    <div class="chat-input-area">
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        placeholder="Escribe tu mensaje..."
+        rows="1"
+        onkeydown="handleKey(event)"
+      ></textarea>
+      <button class="chat-send" onclick="sendMsg()" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Trigger button -->
+  <button class="chat-btn" onclick="openChat()" id="chatBtn" aria-label="Abrir chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <div class="chat-badge" id="chatBadge"></div>
+  </button>
+
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast" style="display:none;">
+  <span style="font-size:22px;flex-shrink:0;">👋</span>
+  <div class="toast-body">
+    <strong>¿Procesos manuales en tu empresa?</strong>
+    <p>Podemos automatizarlos. Agenda un diagnóstico gratuito — sin compromiso.</p>
+  </div>
+  <button class="toast-close" onclick="this.parentElement.style.display='none'" aria-label="Cerrar">×</button>
+</div>
+
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  // ── Demo Modals ──────────────────────────────────────────────
+  let currentDemo = null;
+
+  function openDemo(id) {
+    document.querySelectorAll('.demo-panel').forEach(p => p.style.display = 'none');
+    const panel = document.getElementById('demo-' + id);
+    if (!panel) return;
+    panel.style.display = 'block';
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    currentDemo = id;
+  }
+
+  function closeDemo() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+    currentDemo = null;
+  }
+
+  function closeDemoOnBg(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeDemo();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDemo(); });
+
+  // ── Nav scroll ──────────────────────────────────────────────
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // ── Scroll animations ────────────────────────────────────────
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-in').forEach(el => io.observe(el));
+
+  // ── FAQ ──────────────────────────────────────────────────────
+  function toggleFaq(btn) {
+    const item = btn.parentElement;
+    const open = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!open) item.classList.add('open');
+  }
+
+  // ── Chat ─────────────────────────────────────────────────────
+  let chatIsOpen = false;
+
+  function openChat() {
+    chatIsOpen = true;
+    document.getElementById('chatPanel').classList.add('open');
+    document.getElementById('toast').style.display = 'none';
+    document.getElementById('chatBadge').style.display = 'none';
+    document.getElementById('chatBtn').onclick = closeChat;
+    document.getElementById('chatBtn').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20" color="#060606">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>`;
+  }
+
+  function closeChat() {
+    chatIsOpen = false;
+    document.getElementById('chatPanel').classList.remove('open');
+    document.getElementById('chatBtn').onclick = openChat;
+    document.getElementById('chatBtn').innerHTML = `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="23" height="23" color="#060606">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>`;
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+  }
+
+  function quickReply(text) {
+    document.getElementById('quickReps').style.display = 'none';
+    addMsg(text, 'user');
+    botRespond(text);
+  }
+
+  function sendMsg() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    addMsg(text, 'user');
+    input.value = '';
+    document.getElementById('quickReps').style.display = 'none';
+    botRespond(text);
+  }
+
+  function botRespond(text) {
+    showTyping();
+    setTimeout(() => {
+      removeTyping();
+      const t = text.toLowerCase();
+      let r;
+      if      (t.includes('diagnóstico') || t.includes('diagnostico') || t.includes('gratuito'))
+        r = '¡Perfecto! El diagnóstico dura ~45 minutos y te ayudamos a identificar qué procesos tienen mayor potencial de automatización y qué ROI puedes esperar.\n\nPara agendarlo escríbenos por WhatsApp: <a href="https://wa.me/50664391445?text=Quiero%20agendar%20mi%20diagn%C3%B3stico%20gratuito" target="_blank" style="color:#25D366;text-decoration:underline;">+506 6439 1445</a> o a hola@autovoid.com\n\n¿Me puedes decir en qué industria opera tu empresa?';
+      else if (t.includes('precio') || t.includes('costo') || t.includes('cuánto') || t.includes('servicio'))
+        r = 'Nuestros servicios van desde auditorías de procesos ($800–$2,500) hasta implementaciones completas con agentes de IA ($2,500–$15,000).\n\nTodo comienza con un diagnóstico gratuito para saber exactamente qué necesitas y cuál sería tu ROI. ¿Lo agendamos?';
+      else if (t.includes('automatizar') || t.includes('proceso') || t.includes('manual') || t.includes('tiempo'))
+        r = 'Eso es exactamente lo que hacemos. Para entender qué automatizar en tu caso específico, cuéntame:\n\n¿Cuántas personas en tu equipo realizan estas tareas manuales y cuántas horas por semana les toma?';
+      else if (t.includes('whatsapp') || t.includes('chatbot') || t.includes('agente') || t.includes('bot'))
+        r = 'Implementamos agentes de IA para WhatsApp, web y correo. El agente se entrena con el contexto de tu empresa, responde 24/7 y escala a humano cuando es necesario.\n\nCosto típico: $2,500–$8,000. Implementación en 3–4 semanas. ¿Quieres más detalles?';
+      else if (t.includes('equipo') || t.includes('contactar') || t.includes('hablar'))
+        r = 'Puedes contactarnos directamente:\n\n💬 WhatsApp: <a href="https://wa.me/50664391445" target="_blank" style="color:#25D366;text-decoration:underline;">+506 6439 1445</a>\n📧 Email: hola@autovoid.com\n\nO si prefieres, cuéntame tu nombre y empresa y te contactamos en menos de 24h.';
+      else if (t.includes('n8n') || t.includes('make') || t.includes('zapier') || t.includes('integra'))
+        r = 'Trabajamos con n8n, Make.com y APIs directas para construir flujos de automatización. Nos adaptamos al stack que ya tienes sin forzar nuevas plataformas.\n\n¿Qué herramientas usas actualmente en tu operación?';
+      else
+        r = 'Gracias por escribirnos. Para darte la respuesta más precisa, cuéntame un poco más: ¿qué proceso en tu empresa genera más fricción o pérdida de tiempo hoy?\n\nO si prefieres, escríbenos directo por WhatsApp <a href="https://wa.me/50664391445" target="_blank" style="color:#25D366;text-decoration:underline;">+506 6439 1445</a> y te respondemos al toque.';
+      addMsg(r, 'agent');
+    }, 1300);
+  }
+
+  function addMsg(text, type) {
+    const box = document.getElementById('chatMsgs');
+    const el = document.createElement('div');
+    el.className = 'msg msg-' + (type === 'user' ? 'u' : 'a');
+    el.innerHTML = text.replace(/\n/g, '<br>');
+    box.appendChild(el);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  let typingEl = null;
+  function showTyping() {
+    const box = document.getElementById('chatMsgs');
+    typingEl = document.createElement('div');
+    typingEl.className = 'typing';
+    typingEl.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    box.appendChild(typingEl);
+    box.scrollTop = box.scrollHeight;
+  }
+  function removeTyping() {
+    if (typingEl) { typingEl.remove(); typingEl = null; }
+  }
+
+  function getSession() {
+    let id = sessionStorage.getItem('av_sid');
+    if (!id) { id = 'av_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9); sessionStorage.setItem('av_sid', id); }
+    return id;
+  }
+
+  // ── Toast (appears after 6s) ─────────────────────────────────
+  setTimeout(() => {
+    if (!chatIsOpen) {
+      document.getElementById('toast').style.display = 'flex';
+      setTimeout(() => { document.getElementById('toast').style.display = 'none'; }, 7000);
+    }
+  }, 6000);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{
+  "name": "AV-SVC04 — Formulario → CRM → Seguimiento Automático",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "autovoid-integracion", "responseMode": "onReceived" },
+      "name": "Webhook Typeform/Tally",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": { "string": [
+          { "name": "nombre", "value": "={{ $json.body.nombre || $json.body.answers[0].text }}" },
+          { "name": "email", "value": "={{ $json.body.email || $json.body.answers[1].email }}" },
+          { "name": "empresa", "value": "={{ $json.body.empresa || $json.body.answers[2].text }}" },
+          { "name": "tipo_lead", "value": "={{ $json.body.tipo || 'general' }}" },
+          { "name": "telefono", "value": "={{ $json.body.telefono || $json.body.answers[3].phone_number }}" }
+        ]}
+      },
+      "name": "Normalizar Datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "rules": [
+            { "value1": "={{ $json.tipo_lead }}", "operation": "equal", "value2": "ecommerce", "output": 0 },
+            { "value1": "={{ $json.tipo_lead }}", "operation": "equal", "value2": "saas", "output": 1 },
+            { "value1": "={{ $json.tipo_lead }}", "operation": "equal", "value2": "servicios", "output": 2 }
+          ],
+          "fallbackOutput": 3
+        }
+      },
+      "name": "Switch Tipo de Lead",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonParameters": true,
+        "bodyParametersJson": "={ \"properties\": { \"firstname\": \"{{ $json.nombre }}\", \"email\": \"{{ $json.email }}\", \"company\": \"{{ $json.empresa }}\", \"hs_pipeline\": \"ECOMMERCE_PIPELINE_ID\" } }"
+      },
+      "name": "HubSpot E-commerce",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [900, 160]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonParameters": true,
+        "bodyParametersJson": "={ \"properties\": { \"firstname\": \"{{ $json.nombre }}\", \"email\": \"{{ $json.email }}\", \"company\": \"{{ $json.empresa }}\", \"hs_pipeline\": \"SAAS_PIPELINE_ID\" } }"
+      },
+      "name": "HubSpot SaaS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [900, 280]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonParameters": true,
+        "bodyParametersJson": "={ \"properties\": { \"firstname\": \"{{ $json.nombre }}\", \"email\": \"{{ $json.empresa }}\", \"company\": \"{{ $json.empresa }}\", \"hs_pipeline\": \"SERVICIOS_PIPELINE_ID\" } }"
+      },
+      "name": "HubSpot Servicios",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [900, 400]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonParameters": true,
+        "bodyParametersJson": "={ \"properties\": { \"firstname\": \"{{ $json.nombre }}\", \"email\": \"{{ $json.email }}\", \"company\": \"{{ $json.empresa }}\", \"hs_pipeline\": \"GENERAL_PIPELINE_ID\" } }"
+      },
+      "name": "HubSpot General",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [900, 520]
+    },
+    {
+      "parameters": {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/TU_ACCOUNT_SID/Messages.json",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "bodyParametersUi": {
+          "parameter": [
+            { "name": "To", "value": "whatsapp:{{ $json.telefono }}" },
+            { "name": "From", "value": "whatsapp:+TU_NUMERO_TWILIO" },
+            { "name": "Body", "value": "Hola {{ $json.nombre }}! Recibimos tu solicitud. Un especialista de Autovoid te contactará pronto para entender cómo podemos integrar y automatizar tus sistemas. — Autovoid" }
+          ]
+        }
+      },
+      "name": "WhatsApp Bienvenida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1150, 340]
+    },
+    {
+      "parameters": {
+        "triggerTimes": { "item": [{ "mode": "everyX", "value": 1, "unit": "days" }] }
+      },
+      "name": "Cron Follow-up +24h",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [1150, 480]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hola@autovoid.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "¿Pudiste revisar nuestra propuesta? — Autovoid",
+        "emailType": "html",
+        "message": "<h2>Hola {{ $json.nombre }},</h2><p>Quería asegurarme de que recibiste nuestra información. En Autovoid integramos todos los sistemas de tu empresa para que trabajen juntos sin copias manuales ni errores.</p><p>¿Tienes 15 minutos para una llamada rápida esta semana?</p><p><a href='mailto:hola@autovoid.com'>Responde este correo</a> y coordinamos.</p><p>— Equipo Autovoid</p>"
+      },
+      "name": "Email Seguimiento",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1350, 480]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "TU_TRACKING_SHEET_ID",
+        "range": "Leads!A:H",
+        "valueInputMode": "USER_ENTERED",
+        "values": { "values": [[
+          "={{ $json.nombre }}", "={{ $json.email }}", "={{ $json.empresa }}",
+          "={{ $json.tipo_lead }}", "={{ $json.telefono }}", "={{ new Date().toISOString() }}", "Nuevo", "WA+Email enviados"
+        ]]}
+      },
+      "name": "Tracking Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [1350, 340]
+    }
+  ],
+  "connections": {
+    "Webhook Typeform/Tally": { "main": [[{ "node": "Normalizar Datos", "type": "main", "index": 0 }]] },
+    "Normalizar Datos": { "main": [[{ "node": "Switch Tipo de Lead", "type": "main", "index": 0 }]] },
+    "Switch Tipo de Lead": { "main": [
+      [{ "node": "HubSpot E-commerce", "type": "main", "index": 0 }],
+      [{ "node": "HubSpot SaaS", "type": "main", "index": 0 }],
+      [{ "node": "HubSpot Servicios", "type": "main", "index": 0 }],
+      [{ "node": "HubSpot General", "type": "main", "index": 0 }]
+    ]},
+    "HubSpot E-commerce": { "main": [[{ "node": "WhatsApp Bienvenida", "type": "main", "index": 0 }]] },
+    "HubSpot SaaS": { "main": [[{ "node": "WhatsApp Bienvenida", "type": "main", "index": 0 }]] },
+    "HubSpot Servicios": { "main": [[{ "node": "WhatsApp Bienvenida", "type": "main", "index": 0 }]] },
+    "HubSpot General": { "main": [[{ "node": "WhatsApp Bienvenida", "type": "main", "index": 0 }]] },
+    "WhatsApp Bienvenida": { "main": [[{ "node": "Tracking Google Sheets", "type": "main", "index": 0 }]] },
+    "Cron Follow-up +24h": { "main": [[{ "node": "Email Seguimiento", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [{ "name": "autovoid" }, { "name": "integraciones" }, { "name": "crm" }, { "name": "seguimiento" }]
+}

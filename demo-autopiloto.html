@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — Autopiloto Comercial · Autovoid</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#060606; --bg2:#0d0d0d; --bg3:#111111; --bg4:#161616;
+      --border:#1c1c1c; --border2:#282828;
+      --txt:#efefef; --txt2:#767676; --txt3:#3e3e3e; --white:#ffffff;
+      --green:#4ade80; --red:#f87171; --yellow:#fbbf24; --blue:#60a5fa; --purple:#a78bfa;
+      --r:12px; --r2:8px;
+      --font:'Inter',system-ui,sans-serif;
+      --display:'Space Grotesk',system-ui,sans-serif;
+      --mono:'JetBrains Mono',monospace;
+    }
+    html, body { height: 100%; }
+    body { font-family:var(--font); background:var(--bg); color:var(--txt); display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; overflow:hidden; }
+
+    /* TOPBAR */
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 28px; border-bottom:1px solid var(--border); background:var(--bg2); flex-shrink:0;
+    }
+    .topbar-brand { font-family:var(--display); font-size:16px; font-weight:700; }
+    .topbar-brand span { color:var(--green); }
+    .topbar-tag { font-family:var(--mono); font-size:10px; color:var(--txt3); letter-spacing:.12em; }
+    .status-pill {
+      font-family:var(--mono); font-size:10px; padding:4px 14px; border-radius:20px;
+      border:1px solid; transition:all .4s; display:flex; align-items:center; gap:6px;
+    }
+    .status-pill .dot { width:6px; height:6px; border-radius:50%; }
+    .status-idle { color:var(--txt3); border-color:var(--border2); }
+    .status-idle .dot { background:var(--txt3); }
+    .status-running { color:var(--green); border-color:rgba(74,222,128,.4); background:rgba(74,222,128,.06); }
+    .status-running .dot { background:var(--green); animation:pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* MAIN LAYOUT */
+    .main { flex:1; display:grid; grid-template-columns:260px 1fr 260px; grid-template-rows:1fr; min-height:0; }
+
+    /* PANELS */
+    .panel { display:flex; flex-direction:column; border-right:1px solid var(--border); overflow:hidden; }
+    .panel:last-child { border-right:none; border-left:1px solid var(--border); }
+    .panel-head { padding:14px 18px; border-bottom:1px solid var(--border); background:var(--bg3); flex-shrink:0; }
+    .panel-title { font-family:var(--mono); font-size:9.5px; color:var(--txt3); letter-spacing:.14em; margin-bottom:2px; }
+    .panel-sub { font-size:11.5px; font-weight:600; color:var(--txt); }
+    .panel-body { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:8px; }
+
+    /* CENTER PANEL */
+    .center-panel { display:flex; flex-direction:column; }
+
+    /* STATS ROW */
+    .stats-row {
+      display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--border); flex-shrink:0;
+    }
+    .stat-cell { padding:16px 20px; border-right:1px solid var(--border); display:flex; flex-direction:column; gap:3px; }
+    .stat-cell:last-child { border-right:none; }
+    .stat-lbl { font-family:var(--mono); font-size:9px; color:var(--txt3); letter-spacing:.1em; text-transform:uppercase; }
+    .stat-num { font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:-.02em; }
+    .stat-num.green { color:var(--green); }
+    .stat-num.blue { color:var(--blue); }
+    .stat-num.yellow { color:var(--yellow); }
+    .stat-sub { font-size:10px; color:var(--txt3); }
+
+    /* CENTRAL FLOW AREA */
+    .flow-area { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; overflow:hidden; }
+
+    /* IDLE STATE */
+    .idle-screen { display:flex; flex-direction:column; align-items:center; gap:24px; text-align:center; padding:40px; }
+    .idle-icon { font-size:52px; opacity:.3; }
+    .idle-title { font-family:var(--display); font-size:26px; font-weight:700; letter-spacing:-.02em; color:var(--txt2); }
+    .idle-sub { font-size:14px; color:var(--txt3); max-width:320px; line-height:1.7; }
+    .start-btn {
+      padding:16px 44px; background:var(--white); color:var(--bg); border:none; border-radius:var(--r);
+      font-size:15px; font-weight:700; cursor:pointer; font-family:var(--font);
+      transition:all .2s; display:flex; align-items:center; gap:10px;
+    }
+    .start-btn:hover { transform:scale(1.03); box-shadow:0 0 40px rgba(255,255,255,.12); }
+
+    /* ACTIVE STATE — FLOW MAP */
+    .active-screen { display:none; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; padding:20px; }
+    .active-screen.show { display:flex; }
+
+    /* NODE GRAPH */
+    .node-graph { display:flex; align-items:center; gap:0; width:100%; max-width:560px; }
+    .node-col { display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .node-conn { display:flex; flex-direction:column; align-items:center; justify-content:center; flex:1; position:relative; }
+    .conn-line { width:100%; height:2px; background:var(--border2); position:relative; overflow:visible; }
+    .conn-packet {
+      width:10px; height:10px; border-radius:50%; position:absolute; top:-4px;
+      left:0; opacity:0; transition:none;
+    }
+    .conn-packet.traveling { animation:travel 1s ease forwards; }
+    @keyframes travel { 0%{left:0;opacity:1} 100%{left:calc(100% - 10px);opacity:.2} }
+
+    .node-box {
+      background:var(--bg3); border:2px solid var(--border2); border-radius:var(--r);
+      padding:14px 12px; text-align:center; min-width:100px; transition:all .3s; position:relative;
+    }
+    .node-box.lit { border-color:var(--green); box-shadow:0 0 20px rgba(74,222,128,.15); }
+    .node-box.lit-blue { border-color:var(--blue); box-shadow:0 0 20px rgba(96,165,250,.15); }
+    .node-box.lit-yellow { border-color:var(--yellow); box-shadow:0 0 20px rgba(251,191,36,.15); }
+    .node-icon { font-size:20px; margin-bottom:5px; }
+    .node-name { font-size:10.5px; font-weight:600; color:var(--txt); font-family:var(--display); }
+    .node-meta { font-size:9.5px; color:var(--txt3); font-family:var(--mono); margin-top:2px; }
+    .node-count {
+      position:absolute; top:-8px; right:-8px;
+      background:var(--green); color:var(--bg); border-radius:50%;
+      width:20px; height:20px; font-size:9px; font-weight:700;
+      display:flex; align-items:center; justify-content:center; font-family:var(--mono);
+      opacity:0; transition:opacity .3s;
+    }
+    .node-count.show { opacity:1; }
+
+    /* CURRENT EVENT TICKER */
+    .event-ticker {
+      margin-top:20px; padding:12px 20px; background:var(--bg3); border:1px solid var(--border);
+      border-radius:var(--r2); width:100%; max-width:560px; display:flex; align-items:center; gap:10px;
+      min-height:48px;
+    }
+    .ticker-dot { width:8px; height:8px; border-radius:50%; background:var(--green); flex-shrink:0; animation:pulse 1s infinite; }
+    .ticker-text { font-size:12.5px; color:var(--txt); flex:1; }
+    .ticker-time { font-family:var(--mono); font-size:10px; color:var(--txt3); }
+
+    .reset-btn {
+      margin-top:16px; padding:10px 24px; background:var(--bg3); border:1px solid var(--border2);
+      border-radius:var(--r2); font-size:12px; color:var(--txt2); cursor:pointer; font-family:var(--mono);
+      transition:all .2s;
+    }
+    .reset-btn:hover { color:var(--txt); border-color:var(--txt3); }
+
+    /* TRIGGER CARDS */
+    .trigger-card {
+      background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2);
+      padding:10px 12px; font-size:11.5px; display:flex; align-items:center; gap:8px;
+      opacity:0; transform:translateX(-12px); transition:opacity .35s, transform .35s;
+    }
+    .trigger-card.show { opacity:1; transform:translateX(0); }
+    .trigger-icon { font-size:14px; flex-shrink:0; }
+    .trigger-body { flex:1; }
+    .trigger-name { font-weight:600; color:var(--txt); font-size:11px; }
+    .trigger-detail { font-size:10px; color:var(--txt3); font-family:var(--mono); margin-top:1px; }
+    .trigger-time { font-family:var(--mono); font-size:9px; color:var(--txt3); margin-top:4px; }
+
+    /* ACTION CARDS */
+    .action-card {
+      background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2);
+      padding:10px 12px; font-size:11.5px; display:flex; align-items:center; gap:8px;
+      opacity:0; transform:translateX(12px); transition:opacity .35s, transform .35s;
+    }
+    .action-card.show { opacity:1; transform:translateX(0); }
+    .action-icon { font-size:14px; flex-shrink:0; }
+    .action-body { flex:1; }
+    .action-name { font-weight:600; font-size:11px; }
+    .action-detail { font-size:10px; color:var(--txt3); font-family:var(--mono); margin-top:1px; }
+    .action-badge { font-family:var(--mono); font-size:9px; padding:2px 6px; border-radius:10px; margin-top:4px; display:inline-block; }
+    .badge-green { background:rgba(74,222,128,.12); color:var(--green); border:1px solid rgba(74,222,128,.3); }
+    .badge-blue { background:rgba(96,165,250,.12); color:var(--blue); border:1px solid rgba(96,165,250,.3); }
+    .badge-yellow { background:rgba(251,191,36,.12); color:var(--yellow); border:1px solid rgba(251,191,36,.3); }
+    .badge-purple { background:rgba(167,139,250,.12); color:var(--purple); border:1px solid rgba(167,139,250,.3); }
+
+    /* SCROLLBAR */
+    .panel-body::-webkit-scrollbar { width:4px; }
+    .panel-body::-webkit-scrollbar-track { background:transparent; }
+    .panel-body::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+    /* ── Responsive Mobile ─────────────────────────── */
+    @media (max-width: 768px) {
+      body { overflow-y: auto; }
+      .topbar { padding: 10px 16px; }
+      .topbar-tag { display: none; }
+      .main {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+        min-height: 0;
+      }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .stat-num { font-size: 18px; }
+      .panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        max-height: 220px;
+        flex-shrink: 0;
+      }
+      .panel:last-child {
+        border-left: none;
+        border-bottom: none;
+      }
+      .center-panel {
+        order: -1;
+        min-height: 320px;
+      }
+      .flow-area { padding: 10px; }
+      .node-graph { max-width: 100%; overflow-x: auto; }
+      .node-box { min-width: 80px; padding: 10px 8px; }
+      .node-name { font-size: 9.5px; }
+      .node-meta { font-size: 9px; }
+      .event-ticker { max-width: 100%; margin-top: 12px; }
+      .idle-title { font-size: 20px; }
+      .idle-sub { font-size: 12px; }
+    }
+  </style>
+  
+  <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2797038870665156');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2797038870665156&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+  
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="topbar-brand">Autovoid<span>.</span></div>
+    <div class="topbar-tag">AUTOPILOTO COMERCIAL · DEMO EN VIVO</div>
+  </div>
+  <div class="status-pill status-idle" id="statusPill">
+    <div class="dot"></div>
+    <span id="statusText">SISTEMA INACTIVO</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- LEFT: TRIGGERS -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">ENTRADAS · TRIGGERS</div>
+      <div class="panel-sub">Lo que llega al sistema</div>
+    </div>
+    <div class="panel-body" id="triggerFeed">
+      <div style="font-size:11px;color:var(--txt3);font-family:var(--mono);text-align:center;padding:20px 0;">
+        Inicia el autopiloto<br>para ver los eventos →
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-panel">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-cell">
+        <div class="stat-lbl">Eventos procesados</div>
+        <div class="stat-num green" id="statEvents">0</div>
+        <div class="stat-sub">automáticamente</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">Horas ahorradas</div>
+        <div class="stat-num blue" id="statHours">0.0h</div>
+        <div class="stat-sub">sin intervención</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">$ generado / protegido</div>
+        <div class="stat-num yellow" id="statMoney">$0</div>
+        <div class="stat-sub">en oportunidades</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-lbl">Acciones disparadas</div>
+        <div class="stat-num" id="statActions">0</div>
+        <div class="stat-sub">en paralelo</div>
+      </div>
+    </div>
+
+    <!-- FLOW AREA -->
+    <div class="flow-area">
+
+      <!-- IDLE -->
+      <div class="idle-screen" id="idleScreen">
+        <div class="idle-icon">🤖</div>
+        <div class="idle-title">El negocio en piloto automático.</div>
+        <div class="idle-sub">Activa el sistema y observa cómo cada evento — lead, orden, ticket, mensaje — se procesa automáticamente en tiempo real.</div>
+        <button class="start-btn" onclick="startAutopilot()">
+          <span>▶</span> Activar autopiloto
+        </button>
+      </div>
+
+      <!-- ACTIVE -->
+      <div class="active-screen" id="activeScreen">
+
+        <div class="node-graph">
+
+          <!-- INPUT NODE -->
+          <div class="node-col">
+            <div class="node-box" id="nodeIn">
+              <div class="node-icon">⚡</div>
+              <div class="node-name">Triggers</div>
+              <div class="node-meta">Entradas en tiempo real</div>
+              <div class="node-count" id="nc-in">0</div>
+            </div>
+          </div>
+
+          <!-- CONN 1 -->
+          <div class="node-conn">
+            <div class="conn-line">
+              <div class="conn-packet" id="pkt1" style="background:var(--green);"></div>
+            </div>
+          </div>
+
+          <!-- BRAIN NODE -->
+          <div class="node-col">
+            <div class="node-box" id="nodeBrain">
+              <div class="node-icon">🧠</div>
+              <div class="node-name">Motor IA</div>
+              <div class="node-meta">Clasifica · Decide · Enruta</div>
+              <div class="node-count" id="nc-brain">0</div>
+            </div>
+          </div>
+
+          <!-- CONN 2 -->
+          <div class="node-conn">
+            <div class="conn-line">
+              <div class="conn-packet" id="pkt2" style="background:var(--blue);"></div>
+            </div>
+          </div>
+
+          <!-- ROUTER NODE -->
+          <div class="node-col">
+            <div class="node-box" id="nodeRouter">
+              <div class="node-icon">🔀</div>
+              <div class="node-name">Enrutador</div>
+              <div class="node-meta">n8n · Make · Zapier</div>
+              <div class="node-count" id="nc-router">0</div>
+            </div>
+          </div>
+
+          <!-- CONN 3 -->
+          <div class="node-conn">
+            <div class="conn-line">
+              <div class="conn-packet" id="pkt3" style="background:var(--yellow);"></div>
+            </div>
+          </div>
+
+          <!-- OUTPUT NODE -->
+          <div class="node-col">
+            <div class="node-box" id="nodeOut">
+              <div class="node-icon">📡</div>
+              <div class="node-name">Acciones</div>
+              <div class="node-meta">Canales conectados</div>
+              <div class="node-count" id="nc-out">0</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TICKER -->
+        <div class="event-ticker">
+          <div class="ticker-dot"></div>
+          <div class="ticker-text" id="tickerText">Inicializando motor de automatización...</div>
+          <div class="ticker-time" id="tickerTime">00:00</div>
+        </div>
+
+        <button class="reset-btn" onclick="resetAutopilot()">■ Detener y reiniciar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT: ACTIONS -->
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-title">SALIDAS · ACCIONES</div>
+      <div class="panel-sub">Lo que hace el sistema</div>
+    </div>
+    <div class="panel-body" id="actionFeed">
+      <div style="font-size:11px;color:var(--txt3);font-family:var(--mono);text-align:center;padding:20px 0;">
+        ← Las acciones aparecen<br>aquí en tiempo real
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const EVENTS = [
+    {
+      trigger: { icon:'💬', name:'Mensaje WhatsApp', detail:'Lead: "¿Cuánto cuestan sus servicios?"', tag:'WhatsApp Business' },
+      ticker: 'Lead de WhatsApp detectado → IA calificando → Score 89/100 → ALTA PRIORIDAD',
+      actions: [
+        { icon:'🤖', name:'Respuesta automática', detail:'Enviada en 1.2s con catálogo personalizado', badge:'badge-green', label:'WhatsApp ✓' },
+        { icon:'🗄️', name:'Lead creado en CRM', detail:'HubSpot · Pipeline Comercial · Etapa 1', badge:'badge-blue', label:'HubSpot ✓' },
+        { icon:'🔔', name:'Alerta al vendedor', detail:'Slack: lead caliente #89 — requiere seguimiento', badge:'badge-purple', label:'Slack ✓' },
+      ],
+      stats: { events:1, hours:0.5, money:1200, actions:3 }
+    },
+    {
+      trigger: { icon:'📋', name:'Formulario web enviado', detail:'Ana Mora · TechStart CR · 35 empleados', tag:'Sitio web' },
+      ticker: 'Formulario recibido → Validando datos → Creando en CRM → Disparando flujo de bienvenida',
+      actions: [
+        { icon:'📧', name:'Email de bienvenida', detail:'Personalizado con nombre y empresa — enviado', badge:'badge-green', label:'Gmail ✓' },
+        { icon:'📅', name:'Demo agendada', detail:'Mañana 10:00 AM · Calendly confirmado', badge:'badge-blue', label:'Calendly ✓' },
+        { icon:'📊', name:'Lead puntuado', detail:'Score IA: 82/100 · Sector: Tecnología', badge:'badge-yellow', label:'Score ✓' },
+      ],
+      stats: { events:2, hours:1.2, money:2800, actions:6 }
+    },
+    {
+      trigger: { icon:'🛒', name:'Orden de compra recibida', detail:'Shopify · Pedido #4821 · $340 · 3 productos', tag:'Shopify' },
+      ticker: 'Orden detectada → Verificando inventario → Actualizando stock → Generando factura',
+      actions: [
+        { icon:'🧾', name:'Factura generada', detail:'PDF enviado al cliente automáticamente', badge:'badge-green', label:'Facturación ✓' },
+        { icon:'📦', name:'ERP actualizado', detail:'Stock ajustado en 3 bodegas · Sync completo', badge:'badge-blue', label:'ERP ✓' },
+        { icon:'💬', name:'Confirmación al cliente', detail:'WhatsApp: "Tu pedido fue confirmado 🎉"', badge:'badge-purple', label:'WhatsApp ✓' },
+      ],
+      stats: { events:3, hours:1.8, money:340, actions:9 }
+    },
+    {
+      trigger: { icon:'🎫', name:'Ticket de soporte abierto', detail:'"No puedo acceder al portal" · Cliente VIP', tag:'Zendesk' },
+      ticker: 'Ticket recibido → IA clasificando urgencia → Buscando solución en base de conocimiento → Respondiendo',
+      actions: [
+        { icon:'🤖', name:'Respuesta IA enviada', detail:'Solución encontrada + pasos · Tiempo: 0.8s', badge:'badge-green', label:'Resuelto ✓' },
+        { icon:'📌', name:'Ticket categorizado', detail:'Urgencia: Media · Tag: acceso · Asignado: Soporte', badge:'badge-yellow', label:'Zendesk ✓' },
+      ],
+      stats: { events:4, hours:2.5, money:0, actions:11 }
+    },
+    {
+      trigger: { icon:'📧', name:'Email de prospecto', detail:'"Necesito automatizar mis procesos de RRHH"', tag:'Gmail' },
+      ticker: 'Email detectado → Clasificando como lead → Extrayendo intención → Respondiendo con recursos',
+      actions: [
+        { icon:'📧', name:'Respuesta personalizada', detail:'Recursos de RRHH + caso de uso similar enviado', badge:'badge-green', label:'Gmail ✓' },
+        { icon:'🗄️', name:'Lead registrado en CRM', detail:'HubSpot · Tag: RRHH · Fuente: Email', badge:'badge-blue', label:'HubSpot ✓' },
+        { icon:'📋', name:'Propuesta generada', detail:'PDF con ROI estimado para RRHH de 50 personas', badge:'badge-purple', label:'Propuesta ✓' },
+      ],
+      stats: { events:5, hours:3.3, money:4500, actions:14 }
+    },
+    {
+      trigger: { icon:'📉', name:'Alerta de stock bajo', detail:'Producto "X200" · Inventario: 3 unidades restantes', tag:'ERP / Inventario' },
+      ticker: 'Stock bajo detectado → Calculando demanda proyectada → Generando orden de reposición automática',
+      actions: [
+        { icon:'📦', name:'Orden de reposición', detail:'50 unidades solicitadas al proveedor automáticamente', badge:'badge-yellow', label:'Proveedor ✓' },
+        { icon:'🔔', name:'Gerente notificado', detail:'Slack + Email: "Stock X200 por debajo del umbral"', badge:'badge-green', label:'Alerta ✓' },
+      ],
+      stats: { events:6, hours:4.0, money:1800, actions:16 }
+    },
+    {
+      trigger: { icon:'🌙', name:'Fin del día laboral', detail:'18:00 · Trigger programado automático', tag:'Scheduler' },
+      ticker: 'Cierre del día → Consolidando métricas → Generando reporte ejecutivo → Enviando a directivos',
+      actions: [
+        { icon:'📊', name:'Reporte ejecutivo enviado', detail:'KPIs del día a 3 directivos · PDF + dashboard', badge:'badge-green', label:'Enviado ✓' },
+        { icon:'🗓️', name:'Agenda de mañana lista', detail:'5 demos agendadas · 12 seguimientos programados', badge:'badge-blue', label:'Calendar ✓' },
+        { icon:'🧠', name:'IA aprendió hoy', detail:'127 interacciones procesadas · Modelo actualizado', badge:'badge-purple', label:'IA ✓' },
+      ],
+      stats: { events:7, hours:5.5, money:8640, actions:19 }
+    },
+  ];
+
+  let running = false;
+  let eventIndex = 0;
+  let eventInterval = null;
+  let tickerInterval = null;
+  let startTs = null;
+
+  let totalEvents = 0, totalHours = 0, totalMoney = 0, totalActions = 0;
+  let triggerCount = 0, actionCount = 0;
+
+  const nodeIds = ['nodeIn', 'nodeBrain', 'nodeRouter', 'nodeOut'];
+  const litClasses = ['lit', 'lit-blue', 'lit', 'lit-yellow'];
+  const pktIds = ['pkt1', 'pkt2', 'pkt3'];
+  const pktColors = ['var(--green)', 'var(--blue)', 'var(--yellow)'];
+
+  function formatTime(ms) {
+    const s = Math.floor(ms / 1000);
+    const m = Math.floor(s / 60);
+    return String(m).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0');
+  }
+
+  function animateNodes(color) {
+    nodeIds.forEach((id, i) => {
+      const el = document.getElementById(id);
+      const cls = litClasses[i];
+      setTimeout(() => {
+        el.classList.add(cls);
+        setTimeout(() => el.classList.remove(cls), 700);
+      }, i * 280);
+    });
+
+    pktIds.forEach((id, i) => {
+      const pkt = document.getElementById(id);
+      pkt.style.background = pktColors[i];
+      setTimeout(() => {
+        pkt.classList.remove('traveling');
+        void pkt.offsetWidth;
+        pkt.classList.add('traveling');
+        setTimeout(() => pkt.classList.remove('traveling'), 1000);
+      }, i * 280);
+    });
+  }
+
+  function updateCounter(id, val, prefix='', suffix='', decimals=0) {
+    const el = document.getElementById(id);
+    const current = parseFloat(el.textContent.replace(/[^0-9.]/g,'')) || 0;
+    const diff = val - current;
+    if (diff <= 0) return;
+    const start = Date.now();
+    const dur = 600;
+    const step = () => {
+      const p = Math.min((Date.now()-start)/dur, 1);
+      const ease = 1 - Math.pow(1-p, 2);
+      const v = current + ease * diff;
+      el.textContent = prefix + (decimals > 0 ? v.toFixed(decimals) : Math.floor(v).toLocaleString('es')) + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function addTrigger(ev) {
+    const feed = document.getElementById('triggerFeed');
+    if (triggerCount === 0) feed.innerHTML = '';
+
+    const card = document.createElement('div');
+    card.className = 'trigger-card';
+    card.innerHTML = `
+      <div class="trigger-icon">${ev.icon}</div>
+      <div class="trigger-body">
+        <div class="trigger-name">${ev.name}</div>
+        <div class="trigger-detail">${ev.detail}</div>
+        <div class="trigger-time">${ev.tag} · ${formatTime(Date.now()-startTs)}</div>
+      </div>
+    `;
+    feed.insertBefore(card, feed.firstChild);
+    setTimeout(() => card.classList.add('show'), 50);
+    triggerCount++;
+
+    // Update node count
+    const nc = document.getElementById('nc-in');
+    nc.textContent = triggerCount;
+    nc.classList.add('show');
+  }
+
+  function addActions(actions, delay=600) {
+    const feed = document.getElementById('actionFeed');
+    if (actionCount === 0) feed.innerHTML = '';
+
+    actions.forEach((a, i) => {
+      setTimeout(() => {
+        const card = document.createElement('div');
+        card.className = 'action-card';
+        card.innerHTML = `
+          <div class="action-icon">${a.icon}</div>
+          <div class="action-body">
+            <div class="action-name" style="color:var(--txt);">${a.name}</div>
+            <div class="action-detail">${a.detail}</div>
+            <div class="action-badge ${a.badge}">${a.label}</div>
+          </div>
+        `;
+        feed.insertBefore(card, feed.firstChild);
+        setTimeout(() => card.classList.add('show'), 50);
+        actionCount++;
+
+        const nc = document.getElementById('nc-out');
+        nc.textContent = actionCount;
+        nc.classList.add('show');
+      }, delay + i * 400);
+    });
+  }
+
+  function processEvent(ev) {
+    // Add trigger
+    addTrigger(ev.trigger);
+
+    // Animate nodes
+    setTimeout(() => animateNodes(), 200);
+
+    // Update ticker
+    document.getElementById('tickerText').textContent = ev.ticker;
+    document.getElementById('tickerTime').textContent = formatTime(Date.now()-startTs);
+
+    // Update node counts
+    setTimeout(() => {
+      const ncBrain = document.getElementById('nc-brain');
+      const ncRouter = document.getElementById('nc-router');
+      ncBrain.textContent = parseInt(ncBrain.textContent||0) + 1;
+      ncBrain.classList.add('show');
+      ncRouter.textContent = parseInt(ncRouter.textContent||0) + 1;
+      ncRouter.classList.add('show');
+    }, 400);
+
+    // Add actions after delay
+    addActions(ev.actions, 1000);
+
+    // Update stats
+    setTimeout(() => {
+      totalEvents = ev.stats.events;
+      totalHours = ev.stats.hours;
+      totalMoney += ev.stats.money;
+      totalActions = ev.stats.actions;
+
+      updateCounter('statEvents', totalEvents);
+      updateCounter('statHours', totalHours, '', 'h', 1);
+      updateCounter('statMoney', totalMoney, '$');
+      updateCounter('statActions', totalActions);
+    }, 800);
+  }
+
+  function startAutopilot() {
+    running = true;
+    startTs = Date.now();
+    eventIndex = 0;
+    triggerCount = 0;
+    actionCount = 0;
+    totalEvents = 0; totalHours = 0; totalMoney = 0; totalActions = 0;
+
+    document.getElementById('idleScreen').style.display = 'none';
+    document.getElementById('activeScreen').classList.add('show');
+
+    const pill = document.getElementById('statusPill');
+    pill.className = 'status-pill status-running';
+    document.getElementById('statusText').textContent = 'AUTOPILOTO ACTIVO';
+
+    // First event immediately
+    processEvent(EVENTS[eventIndex++]);
+
+    eventInterval = setInterval(() => {
+      if (eventIndex >= EVENTS.length) {
+        // Loop back
+        eventIndex = 0;
+      }
+      processEvent(EVENTS[eventIndex++]);
+    }, 4800);
+
+    // Update ticker time
+    tickerInterval = setInterval(() => {
+      document.getElementById('tickerTime').textContent = formatTime(Date.now()-startTs);
+    }, 1000);
+  }
+
+  function resetAutopilot() {
+    running = false;
+    clearInterval(eventInterval);
+    clearInterval(tickerInterval);
+    eventIndex = 0; triggerCount = 0; actionCount = 0;
+    totalEvents = 0; totalHours = 0; totalMoney = 0; totalActions = 0;
+
+    document.getElementById('activeScreen').classList.remove('show');
+    document.getElementById('idleScreen').style.display = 'flex';
+
+    document.getElementById('triggerFeed').innerHTML = '<div style="font-size:11px;color:var(--txt3);font-family:var(--mono);text-align:center;padding:20px 0;">Inicia el autopiloto<br>para ver los eventos →</div>';
+    document.getElementById('actionFeed').innerHTML = '<div style="font-size:11px;color:var(--txt3);font-family:var(--mono);text-align:center;padding:20px 0;">← Las acciones aparecen<br>aquí en tiempo real</div>';
+
+    ['statEvents','statHours','statMoney','statActions'].forEach((id,i) => {
+      document.getElementById(id).textContent = i===1?'0.0h':i===2?'$0':'0';
+    });
+    ['nc-in','nc-brain','nc-router','nc-out'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = '0'; el.classList.remove('show');
+    });
+
+    document.getElementById('tickerText').textContent = 'Inicializando motor de automatización...';
+    document.getElementById('tickerTime').textContent = '00:00';
+
+    const pill = document.getElementById('statusPill');
+    pill.className = 'status-pill status-idle';
+    document.getElementById('statusText').textContent = 'SISTEMA INACTIVO';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Autovoid — Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:    #080808;
+      --bg2:   #0f0f0f;
+      --bg3:   #161616;
+      --bg4:   #1e1e1e;
+      --txt:   #f2f2f2;
+      --txt2:  #a0a0a0;
+      --txt3:  #555;
+      --border:#222;
+      --border2:#383838;
+      --green: #4ade80;
+      --amber: #fbbf24;
+      --red:   #f87171;
+      --blue:  #60a5fa;
+      --display:'Space Grotesk',sans-serif;
+      --mono:  'JetBrains Mono',monospace;
+      --body:  'Inter',sans-serif;
+      --r:     10px;
+      --r2:    8px;
+    }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html, body { height:100%; }
+    body { background:var(--bg); color:var(--txt); font-family:var(--body); font-size:14px; }
+
+    /* ── LOCK SCREEN ───────────────────────────────────────────── */
+    #lockScreen {
+      position:fixed; inset:0; background:var(--bg);
+      display:flex; align-items:center; justify-content:center;
+      z-index:9999; flex-direction:column; gap:32px;
+    }
+    .lock-logo {
+      font-family:var(--display); font-size:28px; font-weight:700;
+      letter-spacing:-.04em; color:var(--txt);
+    }
+    .lock-logo span { color:var(--txt3); font-weight:400; }
+    .lock-box {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:var(--r); padding:40px 44px; width:100%; max-width:380px;
+      display:flex; flex-direction:column; gap:20px;
+    }
+    .lock-title { font-family:var(--display); font-size:18px; font-weight:600; letter-spacing:-.02em; }
+    .lock-sub { font-size:12px; color:var(--txt3); font-family:var(--mono); letter-spacing:.04em; margin-top:-12px; }
+    .lock-input {
+      width:100%; background:var(--bg3); border:1px solid var(--border);
+      border-radius:var(--r2); padding:12px 16px; color:var(--txt);
+      font-family:var(--mono); font-size:14px; outline:none;
+      transition:border-color .2s;
+    }
+    .lock-input:focus { border-color:var(--border2); }
+    .lock-input.error { border-color:var(--red); }
+    .lock-btn {
+      width:100%; padding:13px; background:var(--txt); color:var(--bg);
+      border:none; border-radius:var(--r2); font-family:var(--mono);
+      font-size:13px; font-weight:600; cursor:pointer; letter-spacing:.04em;
+      transition:opacity .2s;
+    }
+    .lock-btn:hover { opacity:.88; }
+    .lock-err { font-size:11px; color:var(--red); font-family:var(--mono); text-align:center; min-height:16px; }
+    .lock-hint { font-size:10px; color:var(--txt3); font-family:var(--mono); text-align:center; }
+
+    /* ── DASHBOARD ─────────────────────────────────────────────── */
+    #dashboard { display:none; min-height:100vh; }
+
+    /* Top bar */
+    .topbar {
+      position:sticky; top:0; z-index:100;
+      background:rgba(8,8,8,.92); border-bottom:1px solid var(--border);
+      backdrop-filter:blur(12px); padding:0 32px;
+      display:flex; align-items:center; gap:20px; height:56px;
+    }
+    .tb-logo { font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-.03em; }
+    .tb-badge {
+      font-size:9px; font-family:var(--mono); letter-spacing:.08em;
+      background:var(--bg4); border:1px solid var(--border2);
+      border-radius:4px; padding:3px 8px; color:var(--txt3);
+    }
+    .tb-right { margin-left:auto; display:flex; align-items:center; gap:12px; }
+    .tb-user { font-size:11px; color:var(--txt3); font-family:var(--mono); }
+    .tb-logout {
+      font-size:10px; font-family:var(--mono); color:var(--txt3);
+      background:none; border:1px solid var(--border); border-radius:4px;
+      padding:5px 12px; cursor:pointer; transition:all .2s; letter-spacing:.04em;
+    }
+    .tb-logout:hover { color:var(--txt); border-color:var(--border2); }
+    .tb-home {
+      font-size:10px; font-family:var(--mono); color:var(--txt3);
+      background:none; border:1px solid var(--border); border-radius:4px;
+      padding:5px 12px; cursor:pointer; transition:all .2s; letter-spacing:.04em;
+      text-decoration:none; display:inline-flex; align-items:center; gap:6px;
+    }
+    .tb-home:hover { color:var(--txt); border-color:var(--border2); }
+
+    /* Sidebar */
+    .layout { display:flex; min-height:calc(100vh - 56px); }
+    .sidebar {
+      width:220px; flex-shrink:0; border-right:1px solid var(--border);
+      padding:24px 0; position:sticky; top:56px; height:calc(100vh - 56px);
+      overflow-y:auto;
+    }
+    .sb-section { font-size:9px; font-family:var(--mono); color:var(--txt3);
+      letter-spacing:.1em; padding:0 20px 8px; margin-top:20px; }
+    .sb-link {
+      display:flex; align-items:center; gap:10px; padding:8px 20px;
+      font-size:12px; color:var(--txt2); cursor:pointer;
+      transition:all .15s; border-left:2px solid transparent;
+      font-family:var(--mono); letter-spacing:.02em;
+    }
+    .sb-link:hover { color:var(--txt); background:var(--bg2); }
+    .sb-link.active { color:var(--txt); border-left-color:var(--txt); background:var(--bg2); }
+    .sb-dot { width:6px; height:6px; border-radius:50%; background:var(--border2); flex-shrink:0; }
+    .sb-dot.green { background:var(--green); }
+    .sb-dot.amber { background:var(--amber); }
+
+    /* Main content */
+    .main { flex:1; padding:32px 36px; max-width:1200px; }
+
+    /* Page sections */
+    .page { display:none; }
+    .page.active { display:block; }
+
+    /* Section header */
+    .sec-header { margin-bottom:28px; }
+    .sec-title { font-family:var(--display); font-size:22px; font-weight:700; letter-spacing:-.03em; margin-bottom:6px; }
+    .sec-sub { font-size:12px; color:var(--txt3); font-family:var(--mono); letter-spacing:.04em; }
+
+    /* Stats row */
+    .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:32px; }
+    .stat-card {
+      background:var(--bg2); border:1px solid var(--border); border-radius:var(--r);
+      padding:20px 22px;
+    }
+    .stat-label { font-size:9px; font-family:var(--mono); color:var(--txt3); letter-spacing:.08em; margin-bottom:10px; }
+    .stat-val { font-family:var(--display); font-size:28px; font-weight:700; letter-spacing:-.04em; }
+    .stat-val.green { color:var(--green); }
+    .stat-val.amber { color:var(--amber); }
+    .stat-note { font-size:10px; color:var(--txt3); margin-top:4px; font-family:var(--mono); }
+
+    /* Workflow cards */
+    .wf-grid { display:flex; flex-direction:column; gap:16px; }
+    .wf-card {
+      background:var(--bg2); border:1px solid var(--border); border-radius:var(--r);
+      overflow:hidden; transition:border-color .2s;
+    }
+    .wf-card:hover { border-color:var(--border2); }
+    .wf-card-head {
+      display:flex; align-items:center; gap:16px; padding:20px 24px;
+      cursor:pointer; user-select:none;
+    }
+    .wf-num {
+      font-family:var(--mono); font-size:9px; color:var(--txt3);
+      letter-spacing:.08em; min-width:60px;
+    }
+    .wf-name-wrap { flex:1; }
+    .wf-name { font-family:var(--display); font-size:16px; font-weight:600; letter-spacing:-.02em; }
+    .wf-desc { font-size:11px; color:var(--txt3); margin-top:3px; }
+    .wf-tags { display:flex; gap:6px; flex-wrap:wrap; }
+    .wf-tag {
+      font-size:9px; font-family:var(--mono); padding:3px 8px;
+      border:1px solid var(--border); border-radius:20px; color:var(--txt3);
+    }
+    .wf-tag.trigger { color:var(--green); border-color:rgba(74,222,128,.3); background:rgba(74,222,128,.06); }
+    .wf-tag.nivel-low { color:var(--green); border-color:rgba(74,222,128,.3); }
+    .wf-tag.nivel-med { color:var(--amber); border-color:rgba(251,191,36,.3); }
+    .wf-tag.nivel-high { color:var(--red); border-color:rgba(248,113,113,.3); }
+    .wf-chevron { font-size:12px; color:var(--txt3); transition:transform .2s; }
+    .wf-card.open .wf-chevron { transform:rotate(180deg); }
+
+    /* Expandable content */
+    .wf-body { display:none; border-top:1px solid var(--border); padding:24px; }
+    .wf-card.open .wf-body { display:block; }
+
+    /* Tabs dentro del admin */
+    .admin-tabs { display:flex; gap:2px; margin-bottom:24px; border-bottom:1px solid var(--border); padding-bottom:0; }
+    .admin-tab {
+      font-size:11px; font-family:var(--mono); color:var(--txt3);
+      padding:8px 16px; cursor:pointer; border-bottom:2px solid transparent;
+      transition:all .18s; background:none; border-top:none; border-left:none; border-right:none;
+      letter-spacing:.05em;
+    }
+    .admin-tab:hover { color:var(--txt2); }
+    .admin-tab.active { color:var(--txt); border-bottom-color:var(--txt); }
+    .admin-tab-pane { display:none; }
+    .admin-tab-pane.active { display:block; }
+
+    /* Proceso content */
+    .proc-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+    .proc-col { padding:16px 18px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2); }
+    .proc-col-lbl { font-size:9px; font-family:var(--mono); letter-spacing:.1em; margin-bottom:10px; }
+    .proc-col-lbl.before { color:var(--red); }
+    .proc-col-lbl.after { color:var(--green); }
+    .proc-list { list-style:none; display:flex; flex-direction:column; gap:6px; }
+    .proc-list li { font-size:12px; color:var(--txt2); line-height:1.5; }
+    .steps { display:flex; flex-direction:column; gap:12px; margin:16px 0; }
+    .step { display:flex; gap:14px; }
+    .step-num { font-family:var(--mono); font-size:10px; color:var(--txt3); min-width:28px; padding-top:2px; }
+    .step-body { flex:1; }
+    .step-title { font-size:13px; font-weight:600; color:var(--txt); margin-bottom:3px; }
+    .step-desc { font-size:12px; color:var(--txt2); line-height:1.6; }
+    .tool-chips { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+    .tool-chip { font-size:10px; font-family:var(--mono); padding:4px 10px; border:1px solid var(--border); border-radius:20px; color:var(--txt2); background:var(--bg3); }
+
+    /* Workflow n8n content */
+    .n8n-meta { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+    .n8n-meta-item { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2); padding:14px 16px; }
+    .n8n-meta-lbl { font-size:9px; font-family:var(--mono); color:var(--txt3); letter-spacing:.08em; margin-bottom:6px; }
+    .n8n-meta-val { font-size:12px; color:var(--txt); }
+    .node-list { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0; }
+    .node-chip { font-size:10px; font-family:var(--mono); padding:4px 10px; background:var(--bg4); border:1px solid var(--border2); border-radius:4px; color:var(--txt2); }
+    .node-chip.trigger { color:var(--green); border-color:rgba(74,222,128,.4); background:rgba(74,222,128,.06); }
+    .node-chip.ai { color:var(--blue); border-color:rgba(96,165,250,.4); background:rgba(96,165,250,.06); }
+    .vars-block { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2); padding:16px 18px; margin:16px 0; }
+    .vars-lbl { font-size:9px; font-family:var(--mono); color:var(--txt3); letter-spacing:.08em; margin-bottom:10px; }
+    .var-row { display:flex; gap:12px; align-items:baseline; margin-bottom:6px; }
+    .var-key { font-family:var(--mono); font-size:11px; color:var(--amber); min-width:180px; }
+    .var-desc { font-size:11px; color:var(--txt2); }
+    .instr-block { background:var(--bg3); border-left:3px solid var(--border2); padding:14px 16px; border-radius:0 var(--r2) var(--r2) 0; margin:16px 0; }
+    .instr-title { font-size:10px; font-family:var(--mono); color:var(--txt3); letter-spacing:.08em; margin-bottom:8px; }
+    .instr-list { display:flex; flex-direction:column; gap:5px; }
+    .instr-list li { font-size:12px; color:var(--txt2); line-height:1.5; list-style:none; }
+    .download-btn {
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      width:100%; padding:13px; background:var(--bg4); border:1px solid var(--border2);
+      border-radius:var(--r2); color:var(--txt); font-size:12px; font-family:var(--mono);
+      cursor:pointer; transition:all .2s; margin-top:16px; letter-spacing:.03em;
+    }
+    .download-btn:hover { background:var(--bg3); border-color:var(--txt3); }
+    .download-btn svg { width:14px; height:14px; }
+    .json-preview {
+      background:var(--bg); border:1px solid var(--border); border-radius:var(--r2);
+      padding:16px; font-family:var(--mono); font-size:10px; color:var(--txt2);
+      line-height:1.7; max-height:220px; overflow-y:auto; margin-top:12px;
+      white-space:pre; overflow-x:auto;
+    }
+    .json-preview::-webkit-scrollbar { width:4px; height:4px; }
+    .json-preview::-webkit-scrollbar-thumb { background:var(--border2); border-radius:2px; }
+
+    /* Divider */
+    .divider { border:none; border-top:1px solid var(--border); margin:24px 0; }
+
+    /* Info callout */
+    .callout {
+      background:var(--bg3); border:1px solid var(--border); border-radius:var(--r2);
+      padding:14px 16px; margin:12px 0;
+    }
+    .callout-lbl { font-size:9px; font-family:var(--mono); color:var(--txt3); letter-spacing:.08em; margin-bottom:6px; }
+    .callout p { font-size:12px; color:var(--txt2); line-height:1.6; }
+
+    /* ── EDITOR VISUAL DE FLUJOS — FULL SCREEN ────────────────────── */
+    #page-editor { position:fixed !important; inset:0; z-index:500; background:#0d0d0d; }
+    .editor-wrap { display:flex; flex-direction:column; height:100vh; }
+
+    /* Top bar */
+    .ed-topbar { height:52px; background:#111; border-bottom:1px solid #1e1e1e; display:flex; align-items:center; padding:0 16px; gap:12px; flex-shrink:0; }
+    .ed-back { font-size:11px; font-family:var(--mono); color:#555; background:none; border:1px solid #222; border-radius:5px; padding:5px 12px; cursor:pointer; transition:all .15s; letter-spacing:.04em; white-space:nowrap; }
+    .ed-back:hover { color:#c0c0c0; border-color:#333; }
+    .ed-wf-name { font-family:var(--mono); font-size:12px; color:#c0c0c0; background:#111; border:none; border-bottom:1px solid transparent; outline:none; padding:4px 8px; letter-spacing:.03em; transition:border-color .18s; min-width:180px; text-align:center; -webkit-box-shadow:0 0 0 1000px #111111 inset !important; -webkit-text-fill-color:#c0c0c0; }
+    .ed-wf-name:focus { border-bottom-color:#333; color:#f2f2f2; }
+    .ed-topbar-mid { flex:1; display:flex; justify-content:center; }
+    .ed-topbar-right { display:flex; align-items:center; gap:8px; }
+    .ed-tpl-sel { font-size:11px; font-family:var(--mono); color:#888; background:#1a1a1a; border:1px solid #222; border-radius:5px; padding:5px 10px; outline:none; cursor:pointer; }
+    .ed-tpl-sel:hover { border-color:#333; }
+    .ed-tsep { width:1px; height:20px; background:#222; margin:0 2px; }
+    .ed-tbtn { font-size:11px; font-family:var(--mono); color:#888; background:#1a1a1a; border:1px solid #222; border-radius:5px; padding:5px 13px; cursor:pointer; transition:all .15s; letter-spacing:.04em; white-space:nowrap; }
+    .ed-tbtn:hover { color:#e0e0e0; border-color:#333; }
+    .ed-tbtn.save { background:#e8e8e8; color:#111; border-color:#e8e8e8; font-weight:600; }
+    .ed-tbtn.save:hover { opacity:.9; }
+    .ed-node-badge { font-size:10px; font-family:var(--mono); color:#444; background:#161616; border:1px solid #1e1e1e; border-radius:4px; padding:4px 10px; white-space:nowrap; }
+
+    /* Editor body */
+    .ed-body { display:flex; flex:1; overflow:hidden; }
+
+    /* Palette */
+    .ed-palette { width:204px; flex-shrink:0; border-right:1px solid #1e1e1e; background:#111; overflow-y:auto; display:flex; flex-direction:column; }
+    .ed-pal-search { padding:12px 12px 4px; }
+    .ed-pal-search-inp { width:100%; background:#1a1a1a; border:1px solid #222; border-radius:6px; padding:7px 10px; color:#888; font-family:var(--mono); font-size:11px; outline:none; letter-spacing:.02em; }
+    .ed-pal-search-inp:focus { border-color:#333; color:#e0e0e0; }
+    .ed-pal-cat { font-size:9px; font-family:var(--mono); color:#2e2e2e; letter-spacing:.12em; padding:14px 12px 5px; display:flex; align-items:center; gap:8px; }
+    .ed-pal-cat::after { content:''; flex:1; height:1px; background:#1c1c1c; }
+    .ed-pal-node { display:flex; align-items:center; gap:10px; padding:8px 12px; cursor:grab; transition:background .12s; user-select:none; border-left:3px solid transparent; }
+    .ed-pal-node:hover { background:#181818; }
+    .ed-pal-node:active { cursor:grabbing; opacity:.8; }
+    .ed-pal-ic { width:28px; height:28px; border-radius:7px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:14px; }
+    .ed-pal-info { flex:1; min-width:0; }
+    .ed-pal-nm { font-size:12px; color:#a0a0a0; font-family:var(--mono); }
+    .ed-pal-tp { font-size:9px; color:#333; font-family:var(--mono); letter-spacing:.06em; margin-top:1px; }
+
+    /* Canvas column */
+    .ed-canvas-col { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+    /* Canvas wrap */
+    .ed-canvas-wrap { flex:1; overflow:auto; position:relative; cursor:default; background-color:#0d0d0d; background-image:radial-gradient(circle at 1px 1px, #1c1c1c 1.5px, transparent 0); background-size:28px 28px; }
+    .ed-canvas { position:relative; width:3200px; height:1800px; }
+    .ed-svg { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+    .ed-conn { fill:none; stroke:#2a2a2a; stroke-width:2.5; pointer-events:stroke; cursor:pointer; }
+    .ed-conn:hover { stroke:#555; stroke-width:3; }
+    .ed-conn-temp { fill:none; stroke:#60a5fa; stroke-width:2; stroke-dasharray:8 5; pointer-events:none; opacity:.6; }
+
+    /* Nodes — with left accent bar */
+    .ed-node { position:absolute; width:200px; background:#161616; border:1px solid #242424; border-radius:10px; cursor:move; user-select:none; transition:border-color .15s, box-shadow .15s; z-index:10; overflow:hidden; display:flex; }
+    .ed-node:hover { border-color:#2e2e2e; box-shadow:0 4px 20px rgba(0,0,0,.5); }
+    .ed-node.selected { border-color:#444; box-shadow:0 0 0 2px #333, 0 6px 24px rgba(0,0,0,.7); }
+    .ed-node-bar { width:4px; flex-shrink:0; }
+    .ed-node-body { flex:1; min-width:0; }
+    .ed-node-head { display:flex; align-items:center; gap:8px; padding:11px 10px 9px; }
+    .ed-node-ic { font-size:15px; flex-shrink:0; width:22px; text-align:center; line-height:1; }
+    .ed-node-info { flex:1; min-width:0; }
+    .ed-node-nm { font-size:12px; font-family:var(--mono); color:#ddd; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:.01em; }
+    .ed-node-cat { font-size:9px; font-family:var(--mono); color:#333; letter-spacing:.08em; margin-top:2px; }
+    .ed-node-x { font-size:16px; color:#282828; cursor:pointer; line-height:1; width:18px; height:18px; display:flex; align-items:center; justify-content:center; border-radius:4px; transition:all .12s; flex-shrink:0; }
+    .ed-node-x:hover { color:#f87171; background:rgba(248,113,113,.1); }
+    .ed-node-div { height:1px; background:#1e1e1e; margin:0 10px; }
+    .ed-node-sub { padding:6px 10px 10px; font-size:10px; color:#333; font-family:var(--mono); letter-spacing:.02em; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    /* Ports */
+    .ed-port { position:absolute; width:14px; height:14px; border-radius:50%; border:2px solid #282828; background:#1a1a1a; cursor:crosshair; z-index:20; transition:all .15s; }
+    .ed-port:hover { border-color:#e0e0e0 !important; background:#333; }
+    .ed-port-in  { left:-7px;  top:50%; transform:translateY(-50%); }
+    .ed-port-out { right:-7px; top:50%; transform:translateY(-50%); }
+    .ed-port-out1{ right:-7px; top:calc(50% - 13px); transform:translateY(-50%); }
+    .ed-port-out2{ right:-7px; top:calc(50% + 13px); transform:translateY(-50%); }
+    .ed-port-out3{ right:-7px; top:calc(50% + 30px); transform:translateY(-50%); }
+
+    /* Properties panel */
+    .ed-props { width:280px; flex-shrink:0; border-left:1px solid #1e1e1e; background:#111; padding:20px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+    .ed-props-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:14px; }
+    .ed-props-empty-icon { font-size:36px; opacity:.07; }
+    .ed-props-empty-txt { font-size:12px; font-family:var(--mono); color:#2a2a2a; text-align:center; letter-spacing:.04em; line-height:1.8; }
+    .ed-props-empty-hint { font-size:10px; font-family:var(--mono); color:#222; text-align:center; line-height:1.7; border:1px dashed #1c1c1c; border-radius:7px; padding:12px 14px; width:100%; }
+    .ed-props-sec { font-size:9px; font-family:var(--mono); color:#333; letter-spacing:.12em; }
+    .ed-props-nhead { display:flex; align-items:center; gap:10px; }
+    .ed-props-nic { width:34px; height:34px; border-radius:8px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:17px; }
+    .ed-props-ntitle { font-family:var(--display); font-size:15px; font-weight:600; letter-spacing:-.02em; color:#e8e8e8; }
+    .ed-props-ncat { font-size:9px; font-family:var(--mono); color:#333; letter-spacing:.08em; margin-top:2px; }
+    .ed-props-hr { border:none; border-top:1px solid #1e1e1e; }
+    .ed-field-g { display:flex; flex-direction:column; gap:5px; }
+    .ed-field-l { font-size:9px; font-family:var(--mono); color:#3a3a3a; letter-spacing:.1em; }
+    .ed-field-i { width:100%; background:#1a1a1a; border:1px solid #222; border-radius:7px; padding:8px 10px; color:#b0b0b0; font-family:var(--mono); font-size:11px; outline:none; transition:border-color .18s; resize:none; line-height:1.5; }
+    .ed-field-i:focus { border-color:#333; color:#e0e0e0; }
+    .ed-hint-box { background:#161616; border:1px solid #1e1e1e; border-radius:7px; padding:11px 12px; font-size:10px; color:#333; font-family:var(--mono); line-height:1.7; }
+    .ed-del-btn { width:100%; padding:9px; background:transparent; border:1px solid rgba(248,113,113,.15); border-radius:7px; color:#f87171; font-family:var(--mono); font-size:11px; cursor:pointer; transition:all .18s; letter-spacing:.04em; }
+    .ed-del-btn:hover { background:rgba(248,113,113,.07); border-color:#f87171; }
+
+    /* Scrollbars — dark theme */
+    .ed-canvas-wrap::-webkit-scrollbar,
+    .ed-palette::-webkit-scrollbar,
+    .ed-props::-webkit-scrollbar { width:6px; height:6px; }
+    .ed-canvas-wrap::-webkit-scrollbar-track,
+    .ed-palette::-webkit-scrollbar-track,
+    .ed-props::-webkit-scrollbar-track { background:#0d0d0d; }
+    .ed-canvas-wrap::-webkit-scrollbar-thumb,
+    .ed-palette::-webkit-scrollbar-thumb,
+    .ed-props::-webkit-scrollbar-thumb { background:#1e1e1e; border-radius:3px; }
+    .ed-canvas-wrap::-webkit-scrollbar-thumb:hover,
+    .ed-palette::-webkit-scrollbar-thumb:hover,
+    .ed-props::-webkit-scrollbar-thumb:hover { background:#2a2a2a; }
+    .ed-canvas-wrap::-webkit-scrollbar-corner,
+    .ed-palette::-webkit-scrollbar-corner,
+    .ed-props::-webkit-scrollbar-corner { background:#0d0d0d; }
+
+    /* ── Mobile bottom sheet (props panel) ────────────── */
+    .ed-sheet-overlay { display:none; position:fixed; inset:0; z-index:600; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); }
+    .ed-sheet-overlay.open { display:block; }
+    .ed-sheet {
+      position:fixed; bottom:0; left:0; right:0; z-index:601;
+      background:#111; border-top:1px solid #242424; border-radius:16px 16px 0 0;
+      max-height:75vh; overflow-y:auto; padding:0 0 32px;
+      transform:translateY(100%); transition:transform .28s cubic-bezier(.4,0,.2,1);
+    }
+    .ed-sheet.open { transform:translateY(0); }
+    .ed-sheet-handle { width:36px; height:4px; background:#2a2a2a; border-radius:2px; margin:12px auto 16px; }
+    .ed-sheet-body { padding:0 16px; }
+    .ed-sheet-close { position:absolute; top:12px; right:16px; font-size:18px; color:#333; background:none; border:none; cursor:pointer; line-height:1; padding:4px; }
+    .ed-sheet-close:hover { color:#888; }
+
+    /* Status bar */
+    .ed-statusbar { height:28px; border-top:1px solid #181818; background:#0d0d0d; display:flex; align-items:center; padding:0 16px; gap:20px; flex-shrink:0; }
+    .ed-status { font-size:10px; font-family:var(--mono); color:#333; letter-spacing:.04em; }
+    .ed-sb-right { margin-left:auto; display:flex; gap:16px; }
+    .ed-sb-stat { font-size:10px; font-family:var(--mono); color:#252525; }
+
+    /* Mobile navigation bar */
+    .mobile-nav {
+      display:none;
+      overflow-x:auto;
+      gap:4px;
+      padding:8px 12px;
+      border-bottom:1px solid #1e1e1e;
+      background:#0d0d0d;
+      flex-shrink:0;
+      -webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .mobile-nav::-webkit-scrollbar { display:none; }
+    .mobile-nav-btn {
+      flex-shrink:0;
+      font-size:10px;
+      font-family:var(--mono);
+      color:#555;
+      background:#111;
+      border:1px solid #1e1e1e;
+      border-radius:5px;
+      padding:6px 12px;
+      cursor:pointer;
+      white-space:nowrap;
+      letter-spacing:.04em;
+      transition:all .15s;
+    }
+    .mobile-nav-btn:hover,
+    .mobile-nav-btn.active { color:#e0e0e0; border-color:#333; background:#1a1a1a; }
+    .mobile-nav-btn.editor { color:#60a5fa; border-color:rgba(96,165,250,.25); }
+
+    /* Responsive */
+    @media(max-width:768px) {
+      /* Admin layout */
+      .sidebar { display:none; }
+      .main { padding:16px; }
+      .stats-row { grid-template-columns:1fr 1fr; }
+      .proc-grid { grid-template-columns:1fr; }
+      .n8n-meta { grid-template-columns:1fr; }
+
+      /* Admin topbar */
+      .topbar { padding:10px 14px; gap:8px; }
+      .tb-badge { display:none; }
+      .tb-right { gap:8px; }
+      .tb-user { display:none; }
+
+      /* Editor visual — ocultar paneles laterales en móvil */
+      #page-editor .ed-palette { display:flex; position:fixed; bottom:0; left:0; right:0; z-index:550; width:100%; height:auto; max-height:42vh; border-right:none; border-top:1px solid #1e1e1e; flex-direction:column; overflow:hidden; background:#0f0f0f; transform:translateY(100%); transition:transform .25s ease; }
+      #page-editor .ed-palette.pal-open { transform:translateY(0); }
+      #page-editor .ed-palette .ed-pal-search { padding:10px 12px 6px; }
+      #page-editor .ed-palette-nodes-wrap { overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; padding:0 8px 12px; gap:2px; flex:1; }
+      .ed-pal-toggle { display:flex; position:fixed; bottom:36px; right:16px; z-index:551; width:46px; height:46px; border-radius:50%; background:#1a1a1a; border:1px solid #333; align-items:center; justify-content:center; font-size:20px; cursor:pointer; box-shadow:0 4px 16px rgba(0,0,0,.6); }
+      .ed-pal-node { border-radius:8px; border-left-width:2px; font-size:11px; }
+      #page-editor .ed-props { display:none; }
+
+      /* Editor topbar en móvil */
+      .ed-topbar { height:auto; flex-wrap:nowrap; padding:8px 10px; gap:6px; min-height:44px; align-items:center; overflow:hidden; }
+      .ed-topbar-mid { flex:1; min-width:0; justify-content:flex-start; overflow:hidden; }
+      .ed-wf-name { min-width:0; width:100%; max-width:140px; text-align:left; font-size:11px; }
+      .ed-tpl-sel { display:block; max-width:140px; font-size:10px; }
+      .ed-tsep { display:none; }
+      .ed-tbtn:not(.save) { display:none; }
+
+      /* Editor statusbar en móvil */
+      .ed-statusbar { padding:0 10px; }
+      .ed-sb-right { gap:8px; }
+
+      /* Mobile nav bar */
+      .mobile-nav { display:flex; }
+    }
+  </style>
+  
+  
+  <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2797038870665156');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2797038870665156&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+  
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     LOCK SCREEN
+══════════════════════════════════════════════════════════════════ -->
+<div id="lockScreen">
+  <div class="lock-logo">autovoid<span> / admin</span></div>
+  <div class="lock-box">
+    <div class="lock-title">Acceso restringido</div>
+    <div class="lock-sub">PANEL DE ADMINISTRACIÓN — AUTOVOID</div>
+    <input
+      type="password"
+      class="lock-input"
+      id="passInput"
+      placeholder="Contraseña"
+      onkeydown="if(event.key==='Enter')tryLogin()"
+      autocomplete="current-password"
+    >
+    <div class="lock-err" id="lockErr"></div>
+    <button class="lock-btn" onclick="tryLogin()">ENTRAR →</button>
+    <div class="lock-hint">Solo acceso autorizado. Todos los accesos quedan registrados.</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     DASHBOARD (hidden until login)
+══════════════════════════════════════════════════════════════════ -->
+<div id="dashboard">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="tb-logo">autovoid</div>
+    <div class="tb-badge">ADMIN — PRIVADO</div>
+    <div class="tb-right">
+      <div class="tb-user" id="tbTime"></div>
+      <a href="index.html" class="tb-home">← Página principal</a>
+      <button class="tb-logout" onclick="logout()">SALIR</button>
+    </div>
+  </div>
+
+  <!-- Mobile nav (visible only on mobile) -->
+  <div class="mobile-nav" id="mobileNav">
+    <button class="mobile-nav-btn active" onclick="mobileNav('overview',this)">Overview</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('workflows',this)">Workflows</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('svc01',this)">SVC-01</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('svc02',this)">SVC-02</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('svc03',this)">SVC-03</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('svc04',this)">SVC-04</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('svc05',this)">SVC-05</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('svc06',this)">SVC-06</button>
+    <button class="mobile-nav-btn" onclick="mobileNav('library',this)">Biblioteca</button>
+    <button class="mobile-nav-btn editor" onclick="mobileNav('editor',this)">⚡ Editor</button>
+  </div>
+
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sb-section">NAVEGACIÓN</div>
+      <div class="sb-link active" onclick="showPage('overview',this)">
+        <div class="sb-dot green"></div> Resumen
+      </div>
+      <div class="sb-link" onclick="showPage('workflows',this)">
+        <div class="sb-dot"></div> Workflows n8n
+      </div>
+
+      <div class="sb-section">SERVICIOS</div>
+      <div class="sb-link" onclick="showPage('svc01',this)">
+        <div class="sb-dot"></div> SVC-01 Auditoría
+      </div>
+      <div class="sb-link" onclick="showPage('svc02',this)">
+        <div class="sb-dot"></div> SVC-02 Automatización
+      </div>
+      <div class="sb-link" onclick="showPage('svc03',this)">
+        <div class="sb-dot"></div> SVC-03 Agentes IA
+      </div>
+      <div class="sb-link" onclick="showPage('svc04',this)">
+        <div class="sb-dot"></div> SVC-04 Integraciones
+      </div>
+      <div class="sb-link" onclick="showPage('svc05',this)">
+        <div class="sb-dot"></div> SVC-05 Dashboards
+      </div>
+      <div class="sb-link" onclick="showPage('svc06',this)">
+        <div class="sb-dot"></div> SVC-06 Soporte
+      </div>
+
+      <div class="sb-section">BIBLIOTECA</div>
+      <div class="sb-link" onclick="showPage('library',this)">
+        <div class="sb-dot amber"></div> Descargar todos
+      </div>
+
+      <div class="sb-section">HERRAMIENTAS</div>
+      <div class="sb-link" onclick="showPage('editor',this)">
+        <div class="sb-dot" style="background:#60a5fa"></div> Editor Visual
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- ── OVERVIEW ─────────────────────────────────────────── -->
+      <div class="page active" id="page-overview">
+        <div class="sec-header">
+          <div class="sec-title">Panel de administración</div>
+          <div class="sec-sub">AUTOVOID · BIBLIOTECA DE AUTOMATIZACIONES · PRIVADO</div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">WORKFLOWS LISTOS</div>
+            <div class="stat-val green">6</div>
+            <div class="stat-note">Importables en n8n</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">SERVICIOS ACTIVOS</div>
+            <div class="stat-val">6</div>
+            <div class="stat-note">En catálogo público</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">NODOS DOCUMENTADOS</div>
+            <div class="stat-val amber">47</div>
+            <div class="stat-note">En todos los flujos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">CREDENCIALES REQUERIDAS</div>
+            <div class="stat-val">8</div>
+            <div class="stat-note">OpenAI, Gmail, Slack…</div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-lbl">INSTRUCCIONES GENERALES</div>
+          <p>Este panel contiene todos los workflows de n8n de Autovoid. Cada uno incluye: proceso detallado, variables editables, JSON exportable e instrucciones de configuración. Para importar un workflow, descarga el JSON desde cada sección y usa <strong>File → Import from file</strong> en tu instancia de n8n.</p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="sec-header">
+          <div class="sec-title" style="font-size:16px;">Biblioteca de workflows</div>
+        </div>
+
+        <div class="wf-grid">
+          <!-- Quick overview cards -->
+          <div class="wf-card">
+            <div class="wf-card-head" onclick="toggleWf(this.parentElement)">
+              <div class="wf-num">SVC — 01</div>
+              <div class="wf-name-wrap">
+                <div class="wf-name">AV-SVC01 — Diagnóstico Inteligente de Procesos</div>
+                <div class="wf-desc">Formulario → IA → Email diagnóstico → Slack</div>
+              </div>
+              <div class="wf-tags">
+                <span class="wf-tag trigger">Webhook</span>
+                <span class="wf-tag nivel-med">MEDIA</span>
+              </div>
+              <div class="wf-chevron">▼</div>
+            </div>
+            <div class="wf-body">
+              <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.6;">
+                Cuando un prospecto llena el formulario de diagnóstico, este workflow captura los datos, los registra en Google Sheets, genera un diagnóstico preliminar con GPT-4o y lo envía por email al prospecto — notificando al equipo en Slack.
+              </p>
+              <div class="tool-chips">
+                <span class="tool-chip">Webhook</span><span class="tool-chip">Set</span><span class="tool-chip">Google Sheets</span><span class="tool-chip">OpenAI GPT-4o</span><span class="tool-chip">Gmail</span><span class="tool-chip">Slack</span>
+              </div>
+              <button class="download-btn" onclick="downloadWf('svc01')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Descargar AV-SVC01-Diagnostico-Inteligente.json
+              </button>
+              <button class="download-btn" onclick="showPage('svc01',null)" style="margin-top:8px;">
+                → Ver detalle completo del workflow
+              </button>
+            </div>
+          </div>
+
+          <div class="wf-card">
+            <div class="wf-card-head" onclick="toggleWf(this.parentElement)">
+              <div class="wf-num">SVC — 02</div>
+              <div class="wf-name-wrap">
+                <div class="wf-name">AV-SVC02 — Lead Capture → CRM → WhatsApp → Email</div>
+                <div class="wf-desc">Formulario web → HubSpot → WhatsApp → Gmail → Slack</div>
+              </div>
+              <div class="wf-tags">
+                <span class="wf-tag trigger">Webhook</span>
+                <span class="wf-tag nivel-med">MEDIA-ALTA</span>
+              </div>
+              <div class="wf-chevron">▼</div>
+            </div>
+            <div class="wf-body">
+              <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.6;">
+                Flujo completo de captación: lead entra por formulario, se valida, se crea en HubSpot, se envía mensaje de bienvenida por WhatsApp, email personalizado y se notifica al vendedor en Slack. Todo en menos de 90 segundos.
+              </p>
+              <div class="tool-chips">
+                <span class="tool-chip">Webhook</span><span class="tool-chip">IF</span><span class="tool-chip">HTTP Request</span><span class="tool-chip">HubSpot</span><span class="tool-chip">Twilio/WA</span><span class="tool-chip">Gmail</span><span class="tool-chip">Slack</span><span class="tool-chip">Google Sheets</span>
+              </div>
+              <button class="download-btn" onclick="downloadWf('svc02')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Descargar AV-SVC02-Lead-Capture-CRM-WhatsApp.json
+              </button>
+              <button class="download-btn" onclick="showPage('svc02',null)" style="margin-top:8px;">
+                → Ver detalle completo del workflow
+              </button>
+            </div>
+          </div>
+
+          <div class="wf-card">
+            <div class="wf-card-head" onclick="toggleWf(this.parentElement)">
+              <div class="wf-num">SVC — 03</div>
+              <div class="wf-name-wrap">
+                <div class="wf-name">AV-SVC03 — Agente IA para Atención al Cliente</div>
+                <div class="wf-desc">Webhook → OpenAI → Respond + escalado inteligente</div>
+              </div>
+              <div class="wf-tags">
+                <span class="wf-tag trigger">Webhook</span>
+                <span class="wf-tag nivel-high">ALTA</span>
+              </div>
+              <div class="wf-chevron">▼</div>
+            </div>
+            <div class="wf-body">
+              <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.6;">
+                Agente conversacional con GPT-4o que responde mensajes de clientes en tiempo real. Detecta cuándo el cliente necesita un humano y escala automáticamente vía Slack. Listo para conectar con WhatsApp Business API, web chat o Telegram.
+              </p>
+              <div class="tool-chips">
+                <span class="tool-chip">Webhook</span><span class="tool-chip">Set</span><span class="tool-chip">OpenAI GPT-4o</span><span class="tool-chip">IF</span><span class="tool-chip">Respond to Webhook</span><span class="tool-chip">Slack</span>
+              </div>
+              <button class="download-btn" onclick="downloadWf('svc03')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Descargar AV-SVC03-Agente-IA-Atencion-Cliente.json
+              </button>
+              <button class="download-btn" onclick="showPage('svc03',null)" style="margin-top:8px;">
+                → Ver detalle completo del workflow
+              </button>
+            </div>
+          </div>
+
+          <div class="wf-card">
+            <div class="wf-card-head" onclick="toggleWf(this.parentElement)">
+              <div class="wf-num">SVC — 04</div>
+              <div class="wf-name-wrap">
+                <div class="wf-name">AV-SVC04 — Formulario → CRM → Seguimiento Automático</div>
+                <div class="wf-desc">Tally/Typeform → Switch segmento → HubSpot → Sheets</div>
+              </div>
+              <div class="wf-tags">
+                <span class="wf-tag trigger">Webhook</span>
+                <span class="wf-tag nivel-med">MEDIA</span>
+              </div>
+              <div class="wf-chevron">▼</div>
+            </div>
+            <div class="wf-body">
+              <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.6;">
+                Integra cualquier formulario (Tally, Typeform, Google Forms) con HubSpot CRM y Google Sheets. Clasifica leads por tipo de negocio y activa secuencias de seguimiento diferenciadas. Incluye lógica de Switch para segmentación.
+              </p>
+              <div class="tool-chips">
+                <span class="tool-chip">Webhook</span><span class="tool-chip">Set</span><span class="tool-chip">Switch</span><span class="tool-chip">HTTP Request</span><span class="tool-chip">HubSpot</span><span class="tool-chip">Google Sheets</span>
+              </div>
+              <button class="download-btn" onclick="downloadWf('svc04')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Descargar AV-SVC04-Formulario-CRM-Seguimiento.json
+              </button>
+              <button class="download-btn" onclick="showPage('svc04',null)" style="margin-top:8px;">
+                → Ver detalle completo del workflow
+              </button>
+            </div>
+          </div>
+
+          <div class="wf-card">
+            <div class="wf-card-head" onclick="toggleWf(this.parentElement)">
+              <div class="wf-num">SVC — 05</div>
+              <div class="wf-name-wrap">
+                <div class="wf-name">AV-SVC05 — Reporte Ejecutivo Automático Semanal</div>
+                <div class="wf-desc">Cron → HubSpot + Stripe → GPT-4o → Gmail + Slack</div>
+              </div>
+              <div class="wf-tags">
+                <span class="wf-tag trigger">Cron</span>
+                <span class="wf-tag nivel-med">MEDIA</span>
+              </div>
+              <div class="wf-chevron">▼</div>
+            </div>
+            <div class="wf-body">
+              <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.6;">
+                Cada lunes a las 8am, consolida datos de HubSpot y Stripe, calcula KPIs con código JavaScript, genera un resumen ejecutivo con GPT-4o y lo envía por email a gerencia + resumen en Slack. Sin intervención humana.
+              </p>
+              <div class="tool-chips">
+                <span class="tool-chip">Cron</span><span class="tool-chip">HTTP Request</span><span class="tool-chip">Code (JS)</span><span class="tool-chip">Merge</span><span class="tool-chip">OpenAI GPT-4o</span><span class="tool-chip">Gmail</span><span class="tool-chip">Slack</span>
+              </div>
+              <button class="download-btn" onclick="downloadWf('svc05')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Descargar AV-SVC05-Reporte-Ejecutivo-Semanal.json
+              </button>
+              <button class="download-btn" onclick="showPage('svc05',null)" style="margin-top:8px;">
+                → Ver detalle completo del workflow
+              </button>
+            </div>
+          </div>
+
+          <div class="wf-card">
+            <div class="wf-card-head" onclick="toggleWf(this.parentElement)">
+              <div class="wf-num">SVC — 06</div>
+              <div class="wf-name-wrap">
+                <div class="wf-name">AV-SVC06 — Monitor de Salud y Alertas Automáticas</div>
+                <div class="wf-desc">Cron cada 15min → Health checks → IF error → Slack alert</div>
+              </div>
+              <div class="wf-tags">
+                <span class="wf-tag trigger">Cron</span>
+                <span class="wf-tag nivel-low">BAJA</span>
+              </div>
+              <div class="wf-chevron">▼</div>
+            </div>
+            <div class="wf-body">
+              <p style="font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.6;">
+                Monitoreo activo de todos los endpoints de automatización. Cada 15 minutos verifica el estado de cada workflow, evalúa si hay errores y dispara alertas en Slack + registra en Google Sheets para auditoría.
+              </p>
+              <div class="tool-chips">
+                <span class="tool-chip">Cron</span><span class="tool-chip">HTTP Request</span><span class="tool-chip">Code (JS)</span><span class="tool-chip">IF</span><span class="tool-chip">Slack</span><span class="tool-chip">Google Sheets</span>
+              </div>
+              <button class="download-btn" onclick="downloadWf('svc06')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Descargar AV-SVC06-Monitor-Salud-Alertas.json
+              </button>
+              <button class="download-btn" onclick="showPage('svc06',null)" style="margin-top:8px;">
+                → Ver detalle completo del workflow
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── WORKFLOWS INDEX ──────────────────────────────────── -->
+      <div class="page" id="page-workflows">
+        <div class="sec-header">
+          <div class="sec-title">Biblioteca de Workflows n8n</div>
+          <div class="sec-sub">6 FLUJOS EXPORTABLES · AUTOVOID 2026</div>
+        </div>
+        <div class="callout">
+          <div class="callout-lbl">CÓMO IMPORTAR EN N8N</div>
+          <p>1. Descarga el JSON del workflow que necesitas.<br>
+          2. En tu instancia de n8n ve a <strong>File → Import from file</strong>.<br>
+          3. Selecciona el archivo JSON descargado.<br>
+          4. Configura las credenciales requeridas (Gmail, Slack, OpenAI, etc.).<br>
+          5. Reemplaza las variables indicadas con <span style="color:var(--amber);font-family:var(--mono);">TU_…</span> con los valores reales.<br>
+          6. Activa el workflow con el toggle.</p>
+        </div>
+        <hr class="divider">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button class="download-btn" style="width:auto;padding:10px 18px;" onclick="downloadWf('svc01')">↓ SVC-01 Diagnóstico</button>
+          <button class="download-btn" style="width:auto;padding:10px 18px;" onclick="downloadWf('svc02')">↓ SVC-02 Lead Capture</button>
+          <button class="download-btn" style="width:auto;padding:10px 18px;" onclick="downloadWf('svc03')">↓ SVC-03 Agente IA</button>
+          <button class="download-btn" style="width:auto;padding:10px 18px;" onclick="downloadWf('svc04')">↓ SVC-04 Formulario CRM</button>
+          <button class="download-btn" style="width:auto;padding:10px 18px;" onclick="downloadWf('svc05')">↓ SVC-05 Reporte</button>
+          <button class="download-btn" style="width:auto;padding:10px 18px;" onclick="downloadWf('svc06')">↓ SVC-06 Monitor</button>
+        </div>
+      </div>
+
+      <!-- ── SVC-01 ────────────────────────────────────────────── -->
+      <div class="page" id="page-svc01">
+        <div class="sec-header">
+          <div class="sec-title">SVC-01 — Auditoría de Procesos</div>
+          <div class="sec-sub">AV-SVC01-DIAGNOSTICO-INTELIGENTE · NIVEL: MEDIA · 1-2 SEMANAS</div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'svc01','proceso')">⟳ PROCESO</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc01','workflow')">⬡ WORKFLOW N8N</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc01','json')">{ } JSON</button>
+        </div>
+
+        <div class="admin-tab-pane active" id="atab-svc01-proceso">
+          <div class="proc-grid">
+            <div class="proc-col">
+              <div class="proc-col-lbl before">ANTES — Proceso manual</div>
+              <ul class="proc-list">
+                <li>✗ Entrevistas ad hoc sin estructura</li>
+                <li>✗ Estimaciones subjetivas de tiempo</li>
+                <li>✗ Diagnóstico entregado en 2–3 semanas</li>
+                <li>✗ Sin cuantificación de ROI</li>
+                <li>✗ Prioridades poco claras</li>
+              </ul>
+            </div>
+            <div class="proc-col">
+              <div class="proc-col-lbl after">DESPUÉS — Con Autovoid</div>
+              <ul class="proc-list">
+                <li>✓ Formulario estructurado en 15 min</li>
+                <li>✓ IA genera diagnóstico preliminar al instante</li>
+                <li>✓ Lead recibe email con análisis en &lt;2 min</li>
+                <li>✓ ROI estimado por proceso automáticamente</li>
+                <li>✓ Prioridades claras con impacto cuantificado</li>
+              </ul>
+            </div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-num">01.</div><div class="step-body"><div class="step-title">Prospecto llena formulario de diagnóstico</div><div class="step-desc">Formulario web con 6 preguntas clave: sector, tamaño de equipo, área problemática, procesos más repetitivos, herramientas actuales y expectativa de inversión.</div></div></div>
+            <div class="step"><div class="step-num">02.</div><div class="step-body"><div class="step-title">Webhook recibe los datos</div><div class="step-desc">n8n captura el submit del formulario vía webhook POST. El nodo Set normaliza y valida los campos recibidos.</div></div></div>
+            <div class="step"><div class="step-num">03.</div><div class="step-body"><div class="step-title">Registro en Google Sheets</div><div class="step-desc">Todos los datos del prospecto se registran en la hoja "Leads" para seguimiento y análisis posterior del equipo.</div></div></div>
+            <div class="step"><div class="step-num">04.</div><div class="step-body"><div class="step-title">GPT-4o genera diagnóstico preliminar</div><div class="step-desc">El prompt del sistema está entrenado como consultor de automatización. Genera 3 procesos candidatos, estimado de ROI, y próximos pasos en &lt;300 palabras en español.</div></div></div>
+            <div class="step"><div class="step-num">05.</div><div class="step-body"><div class="step-title">Email automático al prospecto</div><div class="step-desc">Gmail envía el diagnóstico personalizado al email del prospecto. El email incluye el análisis de IA, logo de Autovoid y CTA para agendar llamada.</div></div></div>
+            <div class="step"><div class="step-num">06.</div><div class="step-body"><div class="step-title">Notificación al equipo en Slack</div><div class="step-desc">El canal #leads de Slack recibe un mensaje con nombre de empresa, contacto y resumen del diagnóstico para seguimiento comercial.</div></div></div>
+          </div>
+          <div class="tool-chips">
+            <span class="tool-chip">n8n self-hosted / cloud</span>
+            <span class="tool-chip">OpenAI API (GPT-4o)</span>
+            <span class="tool-chip">Gmail API</span>
+            <span class="tool-chip">Google Sheets API</span>
+            <span class="tool-chip">Slack Webhook</span>
+            <span class="tool-chip">Tally / Typeform (formulario)</span>
+          </div>
+        </div>
+
+        <div class="admin-tab-pane" id="atab-svc01-workflow">
+          <div class="n8n-meta">
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">NOMBRE</div><div class="n8n-meta-val">AV-SVC01 — Diagnóstico Inteligente de Procesos</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TRIGGER</div><div class="n8n-meta-val">Webhook POST → /autovoid-diagnostico</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TIEMPO IMPLEMENTACIÓN</div><div class="n8n-meta-val">2–4 horas con credenciales listas</div></div>
+          </div>
+          <div class="n8n-meta-lbl" style="margin-bottom:8px;">NODOS DEL FLUJO</div>
+          <div class="node-list">
+            <span class="node-chip trigger">⚡ Webhook</span>
+            <span class="node-chip">Set</span>
+            <span class="node-chip">Google Sheets</span>
+            <span class="node-chip ai">🤖 OpenAI GPT-4o</span>
+            <span class="node-chip">Gmail</span>
+            <span class="node-chip">Slack</span>
+          </div>
+          <div class="vars-block">
+            <div class="vars-lbl">VARIABLES EDITABLES</div>
+            <div class="var-row"><span class="var-key">hola@autovoid.com</span><span class="var-desc">Email remitente del diagnóstico</span></div>
+            <div class="var-row"><span class="var-key">TU_GOOGLE_SHEET_ID</span><span class="var-desc">ID de tu Google Sheet para registro de leads</span></div>
+            <div class="var-row"><span class="var-key">TU_CANAL_SLACK</span><span class="var-desc">Canal de Slack para notificaciones (#leads)</span></div>
+            <div class="var-row"><span class="var-key">PROMPT sistema OpenAI</span><span class="var-desc">Texto del rol de consultor — personalizable por cliente</span></div>
+            <div class="var-row"><span class="var-key">Máximo 300 palabras</span><span class="var-desc">Límite del diagnóstico IA — ajustable</span></div>
+          </div>
+          <div class="instr-block">
+            <div class="instr-title">INSTRUCCIONES DE CONFIGURACIÓN</div>
+            <ul class="instr-list">
+              <li>1. Importa el JSON en n8n (File → Import from file)</li>
+              <li>2. Configura credencial <strong>Google Sheets OAuth2</strong> con tu cuenta</li>
+              <li>3. Configura credencial <strong>Gmail OAuth2</strong> con tu cuenta de empresa</li>
+              <li>4. Agrega credencial <strong>OpenAI API Key</strong> en Settings → Credentials</li>
+              <li>5. Configura <strong>Slack Webhook URL</strong> (crea en api.slack.com/apps)</li>
+              <li>6. Reemplaza TU_GOOGLE_SHEET_ID con el ID real de tu hoja</li>
+              <li>7. Actualiza el email remitente y el canal de Slack</li>
+              <li>8. Activa el webhook y copia la URL en tu formulario web</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="admin-tab-pane" id="atab-svc01-json">
+          <button class="download-btn" onclick="downloadWf('svc01')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar AV-SVC01-Diagnostico-Inteligente.json
+          </button>
+          <div class="json-preview" id="json-preview-svc01">Cargando preview...</div>
+        </div>
+      </div>
+
+      <!-- ── SVC-02 ────────────────────────────────────────────── -->
+      <div class="page" id="page-svc02">
+        <div class="sec-header">
+          <div class="sec-title">SVC-02 — Automatización Operativa</div>
+          <div class="sec-sub">AV-SVC02-LEAD-CAPTURE-CRM-WHATSAPP · NIVEL: MEDIA-ALTA · 2-4 SEMANAS</div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'svc02','proceso')">⟳ PROCESO</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc02','workflow')">⬡ WORKFLOW N8N</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc02','json')">{ } JSON</button>
+        </div>
+        <div class="admin-tab-pane active" id="atab-svc02-proceso">
+          <div class="proc-grid">
+            <div class="proc-col"><div class="proc-col-lbl before">ANTES</div><ul class="proc-list"><li>✗ Vendedor responde leads manualmente</li><li>✗ Tiempo de respuesta: 4–8 horas</li><li>✗ Leads sin seguimiento caen en olvido</li><li>✗ Datos en Excel sin sincronía con CRM</li></ul></div>
+            <div class="proc-col"><div class="proc-col-lbl after">DESPUÉS</div><ul class="proc-list"><li>✓ Respuesta automática en &lt;2 minutos</li><li>✓ Lead en CRM instantáneamente</li><li>✓ WhatsApp + Email de bienvenida automáticos</li><li>✓ Vendedor notificado con contexto completo</li></ul></div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-num">01.</div><div class="step-body"><div class="step-title">Lead llena formulario de contacto</div><div class="step-desc">El webhook en n8n recibe el POST con nombre, email, empresa y mensaje del formulario de la web.</div></div></div>
+            <div class="step"><div class="step-num">02.</div><div class="step-body"><div class="step-title">Validación de campos obligatorios</div><div class="step-desc">Nodo IF verifica que email no esté vacío. Si falta info, el flujo termina sin ruido.</div></div></div>
+            <div class="step"><div class="step-num">03.</div><div class="step-body"><div class="step-title">Crear contacto en HubSpot CRM</div><div class="step-desc">HTTP Request a la API de HubSpot crea el contacto con todos los datos del lead. Si ya existe, lo actualiza.</div></div></div>
+            <div class="step"><div class="step-num">04.</div><div class="step-body"><div class="step-title">WhatsApp de bienvenida</div><div class="step-desc">HTTP Request a Twilio (o WhatsApp Business API directa) envía mensaje personalizado al número del lead en segundos.</div></div></div>
+            <div class="step"><div class="step-num">05.</div><div class="step-body"><div class="step-title">Email personalizado con Gmail</div><div class="step-desc">Gmail envía email de bienvenida con el nombre del lead y detalles del servicio solicitado. Plantilla HTML editable.</div></div></div>
+            <div class="step"><div class="step-num">06.</div><div class="step-body"><div class="step-title">Alerta al vendedor y backup en Sheets</div><div class="step-desc">Slack notifica al canal de ventas con todos los datos del lead. Google Sheets guarda el registro como backup y para análisis.</div></div></div>
+          </div>
+          <div class="tool-chips"><span class="tool-chip">n8n</span><span class="tool-chip">HubSpot CRM API</span><span class="tool-chip">Twilio / WA Business API</span><span class="tool-chip">Gmail API</span><span class="tool-chip">Slack</span><span class="tool-chip">Google Sheets</span></div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc02-workflow">
+          <div class="n8n-meta">
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">NOMBRE</div><div class="n8n-meta-val">AV-SVC02 — Lead Capture → CRM → WhatsApp → Email</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TRIGGER</div><div class="n8n-meta-val">Webhook POST → /autovoid-lead</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TIPO DE NEGOCIO IDEAL</div><div class="n8n-meta-val">Ventas B2B, agencias, servicios, e-commerce</div></div>
+          </div>
+          <div class="n8n-meta-lbl" style="margin-bottom:8px;">NODOS</div>
+          <div class="node-list">
+            <span class="node-chip trigger">⚡ Webhook</span><span class="node-chip">IF</span><span class="node-chip">HTTP Request (HubSpot)</span><span class="node-chip">HTTP Request (Twilio)</span><span class="node-chip">Gmail</span><span class="node-chip">Slack</span><span class="node-chip">Google Sheets</span>
+          </div>
+          <div class="vars-block">
+            <div class="vars-lbl">VARIABLES EDITABLES</div>
+            <div class="var-row"><span class="var-key">TU_HUBSPOT_API_KEY</span><span class="var-desc">API Key de tu cuenta HubSpot</span></div>
+            <div class="var-row"><span class="var-key">TU_TWILIO_SID + TOKEN</span><span class="var-desc">Credenciales de Twilio para WhatsApp</span></div>
+            <div class="var-row"><span class="var-key">TU_NUMERO_WA</span><span class="var-desc">Número de WhatsApp Business (formato: +50688887777)</span></div>
+            <div class="var-row"><span class="var-key">TU_CANAL_VENTAS</span><span class="var-desc">Canal de Slack para alertas de ventas</span></div>
+            <div class="var-row"><span class="var-key">TU_SHEET_ID</span><span class="var-desc">ID del Google Sheet de backup</span></div>
+            <div class="var-row"><span class="var-key">Plantilla email HTML</span><span class="var-desc">Personaliza el cuerpo del email de bienvenida</span></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc02-json">
+          <button class="download-btn" onclick="downloadWf('svc02')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar AV-SVC02-Lead-Capture-CRM-WhatsApp.json
+          </button>
+          <div class="json-preview" id="json-preview-svc02">Cargando preview...</div>
+        </div>
+      </div>
+
+      <!-- ── SVC-03 ────────────────────────────────────────────── -->
+      <div class="page" id="page-svc03">
+        <div class="sec-header">
+          <div class="sec-title">SVC-03 — Agentes de IA</div>
+          <div class="sec-sub">AV-SVC03-AGENTE-IA-ATENCION-CLIENTE · NIVEL: ALTA · 3-6 SEMANAS</div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'svc03','proceso')">⟳ PROCESO</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc03','workflow')">⬡ WORKFLOW N8N</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc03','json')">{ } JSON</button>
+        </div>
+        <div class="admin-tab-pane active" id="atab-svc03-proceso">
+          <div class="proc-grid">
+            <div class="proc-col"><div class="proc-col-lbl before">ANTES</div><ul class="proc-list"><li>✗ Soporte manual 8am–6pm solamente</li><li>✗ Mismo agente responde mismas preguntas</li><li>✗ Tiempo de respuesta: minutos o días</li><li>✗ Sin historial ni contexto entre sesiones</li></ul></div>
+            <div class="proc-col"><div class="proc-col-lbl after">DESPUÉS</div><ul class="proc-list"><li>✓ Atención 24/7 sin costo por hora extra</li><li>✓ Respuestas consistentes entrenadas en el negocio</li><li>✓ Respuesta en &lt;1.5 segundos</li><li>✓ Escalado inteligente a humano cuando corresponde</li></ul></div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-num">01.</div><div class="step-body"><div class="step-title">Cliente envía mensaje</div><div class="step-desc">El webhook recibe el mensaje desde el canal (web chat, WhatsApp, Telegram). Incluye session_id para mantener contexto.</div></div></div>
+            <div class="step"><div class="step-num">02.</div><div class="step-body"><div class="step-title">Set extrae sesión y canal</div><div class="step-desc">Normaliza la estructura del mensaje: session_id, canal de origen, texto del mensaje y timestamp.</div></div></div>
+            <div class="step"><div class="step-num">03.</div><div class="step-body"><div class="step-title">OpenAI genera respuesta</div><div class="step-desc">GPT-4o con prompt del sistema entrenado en el negocio del cliente. El prompt incluye catálogo, políticas, tono y casos de escalado.</div></div></div>
+            <div class="step"><div class="step-num">04.</div><div class="step-body"><div class="step-title">IF detecta si necesita escalado</div><div class="step-desc">El nodo IF analiza si la respuesta de la IA indica que el caso debe ir a un humano (palabras clave: "escalar", "supervisor", "queja formal").</div></div></div>
+            <div class="step"><div class="step-num">05a.</div><div class="step-body"><div class="step-title">Responde directamente (happy path)</div><div class="step-desc">Respond to Webhook envía la respuesta JSON al canal de origen. El frontend la muestra en tiempo real.</div></div></div>
+            <div class="step"><div class="step-num">05b.</div><div class="step-body"><div class="step-title">Alerta de escalado en Slack</div><div class="step-desc">Si detecta escalado, notifica al canal #soporte con la sesión completa para que un agente humano tome el caso.</div></div></div>
+          </div>
+          <div class="tool-chips"><span class="tool-chip">n8n</span><span class="tool-chip">OpenAI API (GPT-4o)</span><span class="tool-chip">Slack</span><span class="tool-chip">WhatsApp Business API</span><span class="tool-chip">Telegram Bot API</span></div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc03-workflow">
+          <div class="n8n-meta">
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">NOMBRE</div><div class="n8n-meta-val">AV-SVC03 — Agente IA Atención al Cliente</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TRIGGER</div><div class="n8n-meta-val">Webhook POST → /autovoid-agente (responseMode: lastNode)</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">VERSIÓN AVANZADA</div><div class="n8n-meta-val">+ memoria vectorial con Pinecone / Supabase</div></div>
+          </div>
+          <div class="n8n-meta-lbl" style="margin-bottom:8px;">NODOS</div>
+          <div class="node-list">
+            <span class="node-chip trigger">⚡ Webhook</span><span class="node-chip">Set</span><span class="node-chip ai">🤖 OpenAI GPT-4o</span><span class="node-chip">IF</span><span class="node-chip">Respond to Webhook</span><span class="node-chip">Slack</span>
+          </div>
+          <div class="vars-block">
+            <div class="vars-lbl">VARIABLES EDITABLES — CRÍTICAS</div>
+            <div class="var-row"><span class="var-key">System prompt completo</span><span class="var-desc">Aquí va el conocimiento del negocio cliente (catálogo, FAQs, políticas, tono)</span></div>
+            <div class="var-row"><span class="var-key">Palabras clave de escalado</span><span class="var-desc">"escalar", "queja", "supervisor" — detectan cuándo pasar a humano</span></div>
+            <div class="var-row"><span class="var-key">TU_CANAL_SOPORTE</span><span class="var-desc">Canal Slack donde llegan los escalados</span></div>
+            <div class="var-row"><span class="var-key">model: gpt-4o</span><span class="var-desc">Cambiar a gpt-4o-mini para reducir costo por mensaje</span></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc03-json">
+          <button class="download-btn" onclick="downloadWf('svc03')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar AV-SVC03-Agente-IA-Atencion-Cliente.json
+          </button>
+          <div class="json-preview" id="json-preview-svc03">Cargando preview...</div>
+        </div>
+      </div>
+
+      <!-- ── SVC-04 ────────────────────────────────────────────── -->
+      <div class="page" id="page-svc04">
+        <div class="sec-header">
+          <div class="sec-title">SVC-04 — Integraciones de Sistemas</div>
+          <div class="sec-sub">AV-SVC04-FORMULARIO-CRM-SEGUIMIENTO · NIVEL: MEDIA · 1-3 SEMANAS</div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'svc04','proceso')">⟳ PROCESO</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc04','workflow')">⬡ WORKFLOW N8N</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc04','json')">{ } JSON</button>
+        </div>
+        <div class="admin-tab-pane active" id="atab-svc04-proceso">
+          <div class="proc-grid">
+            <div class="proc-col"><div class="proc-col-lbl before">ANTES</div><ul class="proc-list"><li>✗ Datos en formulario no llegan al CRM</li><li>✗ Copia manual entre sistemas</li><li>✗ Segmentación de leads manual</li><li>✗ Sin visibilidad cross-sistema</li></ul></div>
+            <div class="proc-col"><div class="proc-col-lbl after">DESPUÉS</div><ul class="proc-list"><li>✓ Cualquier formulario sincroniza con CRM</li><li>✓ Leads clasificados automáticamente por tipo</li><li>✓ Tracking en Sheets + CRM simultáneamente</li><li>✓ Pipeline diferenciado por segmento</li></ul></div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-num">01.</div><div class="step-body"><div class="step-title">Formulario dispara webhook</div><div class="step-desc">Compatible con Tally, Typeform, Google Forms, formularios HTML propios. El webhook normaliza la estructura de entrada.</div></div></div>
+            <div class="step"><div class="step-num">02.</div><div class="step-body"><div class="step-title">Nodo Set normaliza datos</div><div class="step-desc">Extrae nombre, email, tipo de negocio, y cualquier campo personalizado del formulario en una estructura estándar.</div></div></div>
+            <div class="step"><div class="step-num">03.</div><div class="step-body"><div class="step-title">Switch clasifica el lead</div><div class="step-desc">Según el tipo de negocio declarado (e-commerce, SaaS, servicios, retail), el Switch lo dirige a la rama correcta del flujo.</div></div></div>
+            <div class="step"><div class="step-num">04.</div><div class="step-body"><div class="step-title">Crea/actualiza en HubSpot</div><div class="step-desc">HTTP Request a HubSpot CRM crea el contacto en el pipeline correspondiente al segmento detectado.</div></div></div>
+            <div class="step"><div class="step-num">05.</div><div class="step-body"><div class="step-title">Registro en Google Sheets</div><div class="step-desc">Tracking centralizado en una hoja de cálculo compartida con el equipo. Incluye timestamp, segmento y pipeline asignado.</div></div></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc04-workflow">
+          <div class="n8n-meta">
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">NOMBRE</div><div class="n8n-meta-val">AV-SVC04 — Formulario → CRM → Seguimiento</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TRIGGER</div><div class="n8n-meta-val">Webhook POST → /autovoid-integracion</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">IDEAL PARA</div><div class="n8n-meta-val">E-commerce, SaaS, agencias, consultoras</div></div>
+          </div>
+          <div class="n8n-meta-lbl" style="margin-bottom:8px;">NODOS</div>
+          <div class="node-list">
+            <span class="node-chip trigger">⚡ Webhook</span><span class="node-chip">Set</span><span class="node-chip">Switch</span><span class="node-chip">HTTP Request (HubSpot)</span><span class="node-chip">Google Sheets</span>
+          </div>
+          <div class="vars-block">
+            <div class="vars-lbl">VARIABLES EDITABLES</div>
+            <div class="var-row"><span class="var-key">Switch: segmentos</span><span class="var-desc">Añade o quita ramas según tipos de negocio del cliente</span></div>
+            <div class="var-row"><span class="var-key">TU_HUBSPOT_PIPELINE_ID</span><span class="var-desc">Pipeline de HubSpot por segmento (ventas, onboarding, etc.)</span></div>
+            <div class="var-row"><span class="var-key">TU_TRACKING_SHEET</span><span class="var-desc">ID de Google Sheet de tracking centralizado</span></div>
+            <div class="var-row"><span class="var-key">Campos del formulario</span><span class="var-desc">Ajusta los nombres de campos según el formulario del cliente</span></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc04-json">
+          <button class="download-btn" onclick="downloadWf('svc04')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar AV-SVC04-Formulario-CRM-Seguimiento.json
+          </button>
+          <div class="json-preview" id="json-preview-svc04">Cargando preview...</div>
+        </div>
+      </div>
+
+      <!-- ── SVC-05 ────────────────────────────────────────────── -->
+      <div class="page" id="page-svc05">
+        <div class="sec-header">
+          <div class="sec-title">SVC-05 — Dashboards & Reportes</div>
+          <div class="sec-sub">AV-SVC05-REPORTE-EJECUTIVO-SEMANAL · NIVEL: MEDIA · 1-2 SEMANAS</div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'svc05','proceso')">⟳ PROCESO</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc05','workflow')">⬡ WORKFLOW N8N</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc05','json')">{ } JSON</button>
+        </div>
+        <div class="admin-tab-pane active" id="atab-svc05-proceso">
+          <div class="proc-grid">
+            <div class="proc-col"><div class="proc-col-lbl before">ANTES</div><ul class="proc-list"><li>✗ Alguien recopila datos manualmente</li><li>✗ Reporte tarda 2–3 horas de preparación</li><li>✗ Datos inconsistentes entre sistemas</li><li>✗ Gerencia espera hasta el lunes en la tarde</li></ul></div>
+            <div class="proc-col"><div class="proc-col-lbl after">DESPUÉS</div><ul class="proc-list"><li>✓ Datos consolidados automáticamente</li><li>✓ Reporte en email y Slack antes de las 8am</li><li>✓ KPIs precisos desde fuentes reales</li><li>✓ Resumen ejecutivo redactado por IA</li></ul></div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-num">01.</div><div class="step-body"><div class="step-title">Cron dispara cada lunes a las 7:50am</div><div class="step-desc">El trigger Cron activa el flujo automáticamente. Configurable para cualquier frecuencia: diario, semanal, mensual.</div></div></div>
+            <div class="step"><div class="step-num">02.</div><div class="step-body"><div class="step-title">Consulta paralela a HubSpot y Stripe</div><div class="step-desc">Dos HTTP Requests simultáneos consolidan deals de HubSpot y transacciones de Stripe de los últimos 7 días.</div></div></div>
+            <div class="step"><div class="step-num">03.</div><div class="step-body"><div class="step-title">Nodo Code calcula KPIs</div><div class="step-desc">JavaScript nativo calcula: ingresos totales, leads captados, tasa de conversión, tickets resueltos, horas ahorradas por IA.</div></div></div>
+            <div class="step"><div class="step-num">04.</div><div class="step-body"><div class="step-title">GPT-4o redacta el resumen ejecutivo</div><div class="step-desc">El modelo recibe los KPIs calculados y genera un resumen ejecutivo profesional en español con insights y recomendaciones.</div></div></div>
+            <div class="step"><div class="step-num">05.</div><div class="step-body"><div class="step-title">Email a gerencia + resumen en Slack</div><div class="step-desc">Gmail envía el reporte completo. Slack publica un resumen de 3 líneas en el canal de gerencia para consumo rápido.</div></div></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc05-workflow">
+          <div class="n8n-meta">
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">NOMBRE</div><div class="n8n-meta-val">AV-SVC05 — Reporte Ejecutivo Automático Semanal</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TRIGGER</div><div class="n8n-meta-val">Cron — Lunes 7:50am (configurable)</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">FUENTES DE DATOS</div><div class="n8n-meta-val">HubSpot + Stripe (ampliable a Shopify, GA4, etc.)</div></div>
+          </div>
+          <div class="n8n-meta-lbl" style="margin-bottom:8px;">NODOS</div>
+          <div class="node-list">
+            <span class="node-chip trigger">⏰ Cron</span><span class="node-chip">HTTP Request (HubSpot)</span><span class="node-chip">HTTP Request (Stripe)</span><span class="node-chip">Merge</span><span class="node-chip">Code (JS)</span><span class="node-chip ai">🤖 OpenAI GPT-4o</span><span class="node-chip">Gmail</span><span class="node-chip">Slack</span>
+          </div>
+          <div class="vars-block">
+            <div class="vars-lbl">VARIABLES EDITABLES</div>
+            <div class="var-row"><span class="var-key">Horario Cron</span><span class="var-desc">Lunes 7:50am por defecto — cambiar a cualquier frecuencia</span></div>
+            <div class="var-row"><span class="var-key">TU_EMAIL_GERENCIA</span><span class="var-desc">Email(s) de destino del reporte ejecutivo</span></div>
+            <div class="var-row"><span class="var-key">TU_CANAL_GERENCIA</span><span class="var-desc">Canal de Slack para el resumen semanal</span></div>
+            <div class="var-row"><span class="var-key">Código de KPIs</span><span class="var-desc">Ajusta las métricas calculadas según el negocio del cliente</span></div>
+            <div class="var-row"><span class="var-key">Prompt GPT-4o</span><span class="var-desc">Personaliza el estilo y tono del reporte por cliente</span></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc05-json">
+          <button class="download-btn" onclick="downloadWf('svc05')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar AV-SVC05-Reporte-Ejecutivo-Semanal.json
+          </button>
+          <div class="json-preview" id="json-preview-svc05">Cargando preview...</div>
+        </div>
+      </div>
+
+      <!-- ── SVC-06 ────────────────────────────────────────────── -->
+      <div class="page" id="page-svc06">
+        <div class="sec-header">
+          <div class="sec-title">SVC-06 — Soporte & Mantenimiento</div>
+          <div class="sec-sub">AV-SVC06-MONITOR-SALUD-ALERTAS · NIVEL: BAJA · RECURRENTE</div>
+        </div>
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab(this,'svc06','proceso')">⟳ PROCESO</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc06','workflow')">⬡ WORKFLOW N8N</button>
+          <button class="admin-tab" onclick="switchAdminTab(this,'svc06','json')">{ } JSON</button>
+        </div>
+        <div class="admin-tab-pane active" id="atab-svc06-proceso">
+          <div class="proc-grid">
+            <div class="proc-col"><div class="proc-col-lbl before">ANTES</div><ul class="proc-list"><li>✗ Cliente descubre el error por su cuenta</li><li>✗ Sin visibilidad del estado de flujos</li><li>✗ Sin historial de uptime ni logs</li><li>✗ Respuesta reactiva: horas después</li></ul></div>
+            <div class="proc-col"><div class="proc-col-lbl after">DESPUÉS</div><ul class="proc-list"><li>✓ Alertas proactivas antes de que el cliente note algo</li><li>✓ Dashboard de salud en tiempo real</li><li>✓ Log automático de cada ejecución</li><li>✓ Respuesta en minutos, no horas</li></ul></div>
+          </div>
+          <div class="steps">
+            <div class="step"><div class="step-num">01.</div><div class="step-body"><div class="step-title">Cron cada 15 minutos</div><div class="step-desc">El trigger se activa automáticamente cada 15 minutos, 24/7. Configurable según SLA contratado (5 min, 15 min, 1 hora).</div></div></div>
+            <div class="step"><div class="step-num">02.</div><div class="step-body"><div class="step-title">Health checks a todos los endpoints</div><div class="step-desc">HTTP Requests paralelos a los endpoints de cada workflow activo del cliente. Timeout configurado en 10 segundos.</div></div></div>
+            <div class="step"><div class="step-num">03.</div><div class="step-body"><div class="step-title">Nodo Code evalúa el estado global</div><div class="step-desc">JavaScript analiza todos los códigos de respuesta, identifica errores y calcula el estado de salud del sistema completo.</div></div></div>
+            <div class="step"><div class="step-num">04.</div><div class="step-body"><div class="step-title">IF: ¿hay algún error?</div><div class="step-desc">Si todos los checks pasan (200 OK), solo se registra en el log. Si hay errores, se disparan las alertas inmediatamente.</div></div></div>
+            <div class="step"><div class="step-num">05.</div><div class="step-body"><div class="step-title">Alerta Slack + Log en Sheets</div><div class="step-desc">Canal #ops recibe alerta con detalle del flujo caído. Google Sheets guarda el log completo para reportes de SLA y auditoría.</div></div></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc06-workflow">
+          <div class="n8n-meta">
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">NOMBRE</div><div class="n8n-meta-val">AV-SVC06 — Monitor de Salud y Alertas</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">TRIGGER</div><div class="n8n-meta-val">Cron — Cada 15 minutos (24/7)</div></div>
+            <div class="n8n-meta-item"><div class="n8n-meta-lbl">PLAN RECOMENDADO</div><div class="n8n-meta-val">Pro ($800/mes) — SLA 99.5%</div></div>
+          </div>
+          <div class="n8n-meta-lbl" style="margin-bottom:8px;">NODOS</div>
+          <div class="node-list">
+            <span class="node-chip trigger">⏰ Cron</span><span class="node-chip">HTTP Request (health checks)</span><span class="node-chip">Merge</span><span class="node-chip">Code (JS)</span><span class="node-chip">IF</span><span class="node-chip">Slack</span><span class="node-chip">Google Sheets</span>
+          </div>
+          <div class="vars-block">
+            <div class="vars-lbl">VARIABLES EDITABLES</div>
+            <div class="var-row"><span class="var-key">TU_ENDPOINT_*/health</span><span class="var-desc">URLs de los endpoints a monitorear (uno por cliente)</span></div>
+            <div class="var-row"><span class="var-key">Intervalo Cron</span><span class="var-desc">15min (Pro), 5min (Enterprise) — ajustar según SLA</span></div>
+            <div class="var-row"><span class="var-key">TU_CANAL_OPS</span><span class="var-desc">Canal de Slack para alertas de operaciones</span></div>
+            <div class="var-row"><span class="var-key">TU_LOG_SHEET</span><span class="var-desc">Google Sheet para el historial de uptime y auditoría</span></div>
+            <div class="var-row"><span class="var-key">timeout: 10000</span><span class="var-desc">Timeout en ms para cada health check (ajustable)</span></div>
+          </div>
+        </div>
+        <div class="admin-tab-pane" id="atab-svc06-json">
+          <button class="download-btn" onclick="downloadWf('svc06')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Descargar AV-SVC06-Monitor-Salud-Alertas.json
+          </button>
+          <div class="json-preview" id="json-preview-svc06">Cargando preview...</div>
+        </div>
+      </div>
+
+      <!-- ── LIBRARY ────────────────────────────────────────────── -->
+      <div class="page" id="page-library">
+        <div class="sec-header">
+          <div class="sec-title">Descargar todos los workflows</div>
+          <div class="sec-sub">BIBLIOTECA AUTOVOID · 6 WORKFLOWS EXPORTABLES</div>
+        </div>
+        <div class="callout">
+          <div class="callout-lbl">CREDENCIALES REQUERIDAS</div>
+          <p><strong>OpenAI API Key</strong> (GPT-4o) · <strong>Gmail OAuth2</strong> · <strong>Google Sheets OAuth2</strong> · <strong>Slack Webhook URL</strong> · <strong>HubSpot API Key</strong> · <strong>Twilio Account SID + Token</strong> · <strong>Stripe Secret Key</strong></p>
+        </div>
+        <hr class="divider">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <button class="download-btn" onclick="downloadWf('svc01')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            SVC-01 — Diagnóstico Inteligente
+          </button>
+          <button class="download-btn" onclick="downloadWf('svc02')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            SVC-02 — Lead Capture CRM WA
+          </button>
+          <button class="download-btn" onclick="downloadWf('svc03')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            SVC-03 — Agente IA Atención
+          </button>
+          <button class="download-btn" onclick="downloadWf('svc04')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            SVC-04 — Formulario CRM Seguimiento
+          </button>
+          <button class="download-btn" onclick="downloadWf('svc05')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            SVC-05 — Reporte Ejecutivo Semanal
+          </button>
+          <button class="download-btn" onclick="downloadWf('svc06')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            SVC-06 — Monitor Salud Alertas
+          </button>
+        </div>
+      </div>
+
+      <!-- ── EDITOR VISUAL DE FLUJOS ─────────────────────────────── -->
+      <div class="page" id="page-editor">
+        <div class="editor-wrap">
+
+          <!-- ─ TOP BAR ────────────────────────────────────────── -->
+          <div class="ed-topbar">
+            <button class="ed-back" onclick="edClose()">← Admin</button>
+            <div class="ed-topbar-mid">
+              <input class="ed-wf-name" id="edWfName" value="Workflow sin nombre" placeholder="Nombre del workflow">
+            </div>
+            <div class="ed-topbar-right">
+              <select class="ed-tpl-sel" id="edTplSelect" onchange="edLoadTemplate(this.value)">
+                <option value="">— Cargar plantilla —</option>
+                <option value="tpl_lead">Lead Capture + CRM + WhatsApp</option>
+                <option value="tpl_agent">Agente IA 24/7 + Escalado</option>
+                <option value="tpl_report">Reporte Ejecutivo Semanal</option>
+                <option value="tpl_diag">Diagnóstico de Procesos</option>
+              </select>
+              <div class="ed-tsep"></div>
+              <button class="ed-tbtn" onclick="edClear()">✕ Limpiar</button>
+              <button class="ed-tbtn" onclick="edExport()">↓ JSON n8n</button>
+              <button class="ed-tbtn save" onclick="edSave()">✓ Guardar</button>
+            </div>
+          </div>
+
+          <!-- ─ BODY ───────────────────────────────────────────── -->
+          <div class="ed-body">
+
+          <!-- ─ PALETTE ───────────────────────────────────────── -->
+          <div class="ed-palette">
+            <div class="ed-pal-search">
+              <input class="ed-pal-search-inp" placeholder="Buscar nodo..." oninput="edFilterPal(this.value)">
+            </div>
+            <div class="ed-pal-cat">TRIGGERS</div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'webhook')">
+              <div class="ed-pal-ic" style="background:rgba(74,222,128,.1)">⚡</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Webhook</div><div class="ed-pal-tp">TRIGGER</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'cron')">
+              <div class="ed-pal-ic" style="background:rgba(74,222,128,.1)">⏰</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Cron / Schedule</div><div class="ed-pal-tp">TRIGGER</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'form')">
+              <div class="ed-pal-ic" style="background:rgba(74,222,128,.1)">⊡</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Formulario</div><div class="ed-pal-tp">TRIGGER</div></div>
+            </div>
+
+            <div class="ed-pal-cat">INTELIGENCIA IA</div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'openai')">
+              <div class="ed-pal-ic" style="background:rgba(96,165,250,.1)">✦</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">OpenAI GPT-4o</div><div class="ed-pal-tp">AI MODEL</div></div>
+            </div>
+
+            <div class="ed-pal-cat">CONDICIONES</div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'if')">
+              <div class="ed-pal-ic" style="background:rgba(251,191,36,.1)">⋈</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">IF / Condición</div><div class="ed-pal-tp">CONDITION</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'switch_')">
+              <div class="ed-pal-ic" style="background:rgba(251,191,36,.1)">⇋</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Switch / Rutas</div><div class="ed-pal-tp">CONDITION</div></div>
+            </div>
+
+            <div class="ed-pal-cat">DATOS</div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'set')">
+              <div class="ed-pal-ic" style="background:rgba(52,211,153,.1)">=</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Set / Extraer</div><div class="ed-pal-tp">DATA</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'sheets')">
+              <div class="ed-pal-ic" style="background:rgba(52,211,153,.1)">▦</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Google Sheets</div><div class="ed-pal-tp">DATA</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'code')">
+              <div class="ed-pal-ic" style="background:rgba(156,163,175,.08)">{}</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Código JS</div><div class="ed-pal-tp">DATA</div></div>
+            </div>
+
+            <div class="ed-pal-cat">ACCIONES</div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'hubspot')" style="border-left-color:#fb923c20">
+              <div class="ed-pal-ic" style="background:rgba(251,146,60,.1)">⬡</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">HubSpot CRM</div><div class="ed-pal-tp">ACTION</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'http')">
+              <div class="ed-pal-ic" style="background:rgba(156,163,175,.08)">↗</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">HTTP Request</div><div class="ed-pal-tp">ACTION</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'respond')">
+              <div class="ed-pal-ic" style="background:rgba(156,163,175,.08)">↩</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Responder</div><div class="ed-pal-tp">ACTION</div></div>
+            </div>
+
+            <div class="ed-pal-cat">NOTIFICACIONES</div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'gmail')">
+              <div class="ed-pal-ic" style="background:rgba(244,114,182,.1)">✉</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Gmail</div><div class="ed-pal-tp">NOTIFICATION</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'slack')">
+              <div class="ed-pal-ic" style="background:rgba(167,139,250,.1)">#</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">Slack</div><div class="ed-pal-tp">NOTIFICATION</div></div>
+            </div>
+            <div class="ed-pal-node" draggable="true" ondragstart="edPalDrag(event,'whatsapp')">
+              <div class="ed-pal-ic" style="background:rgba(74,222,128,.1)">💬</div>
+              <div class="ed-pal-info"><div class="ed-pal-nm">WhatsApp</div><div class="ed-pal-tp">NOTIFICATION</div></div>
+            </div>
+          </div><!-- palette -->
+
+          <!-- ─ CANVAS COL ─────────────────────────────────────── -->
+          <div class="ed-canvas-col">
+            <div class="ed-canvas-wrap" id="edWrap"
+                 ondragover="event.preventDefault()" ondrop="edDrop(event)">
+              <div class="ed-canvas" id="edCanvas">
+                <svg class="ed-svg" id="edSvg"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─ PROPERTIES ─────────────────────────────────────── -->
+          <div class="ed-props" id="edProps">
+            <div class="ed-props-empty">
+              <div class="ed-props-empty-icon">⬡</div>
+              <div class="ed-props-empty-txt">Selecciona un nodo<br>para configurarlo</div>
+              <div class="ed-props-empty-hint">Arrastra desde la paleta izquierda · Conecta los puertos · Carga una plantilla desde arriba</div>
+            </div>
+          </div>
+
+          </div><!-- .ed-body -->
+
+          <!-- ─ STATUS BAR ─────────────────────────────────────── -->
+          <div class="ed-statusbar">
+            <span class="ed-status" id="edStatus">Listo — arrastra nodos o carga una plantilla</span>
+            <div class="ed-sb-right">
+              <span class="ed-sb-stat" id="edNodeCount">0 nodos</span>
+              <span class="ed-sb-stat" id="edConnCount">0 conexiones</span>
+            </div>
+          </div>
+
+        </div><!-- .editor-wrap -->
+      </div><!-- #page-editor -->
+
+    </div><!-- .main -->
+  </div><!-- .layout -->
+</div><!-- #dashboard -->
+
+
+<script>
+  // ── CONTRASEÑA (cámbiala aquí) ─────────────────────────────────
+  // Para cambiar la contraseña, edita solo este valor:
+  const ADMIN_PASSWORD = 'autovoid2026';
+
+  // ── LOGIN ─────────────────────────────────────────────────────
+  function tryLogin() {
+    const input = document.getElementById('passInput');
+    const err = document.getElementById('lockErr');
+    if (input.value === ADMIN_PASSWORD) {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      startClock();
+      loadJsonPreviews();
+    } else {
+      input.classList.add('error');
+      err.textContent = 'Contraseña incorrecta. Intenta de nuevo.';
+      input.value = '';
+      setTimeout(() => { input.classList.remove('error'); err.textContent = ''; }, 2500);
+    }
+  }
+
+  function logout() {
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('lockScreen').style.display = 'flex';
+    document.getElementById('passInput').value = '';
+  }
+
+  // ── CLOCK ────────────────────────────────────────────────────
+  function startClock() {
+    const el = document.getElementById('tbTime');
+    const tick = () => {
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString('es-CR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // ── NAVIGATION ───────────────────────────────────────────────
+  function mobileNav(id, btn) {
+    document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    showPage(id, null);
+  }
+
+  let _edReady = false;
+  function showPage(id, linkEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById('page-' + id);
+    if (page) page.classList.add('active');
+
+    if (linkEl) {
+      document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+      linkEl.classList.add('active');
+    }
+
+    if (id.startsWith('svc')) loadJsonPreview(id);
+    if (id === 'editor' && !_edReady) { _edReady = true; edInit(); }
+  }
+
+  // ── ACCORDION ─────────────────────────────────────────────────
+  function toggleWf(card) {
+    card.classList.toggle('open');
+  }
+
+  // ── ADMIN TABS (per-service) ───────────────────────────────────
+  function switchAdminTab(btn, svcId, tabName) {
+    const parentSection = btn.closest('.page');
+    parentSection.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    parentSection.querySelectorAll('.admin-tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const pane = document.getElementById('atab-' + svcId + '-' + tabName);
+    if (pane) pane.classList.add('active');
+    if (tabName === 'json') loadJsonPreview(svcId);
+  }
+
+  // ── WORKFLOWS DATA ────────────────────────────────────────────
+  const WF_DATA = {
+    svc01: {
+      name: 'AV-SVC01-Diagnostico-Inteligente',
+      json: {"name":"AV-SVC01 — Diagnóstico Inteligente de Procesos","nodes":[{"parameters":{"httpMethod":"POST","path":"autovoid-diagnostico","responseMode":"onReceived"},"name":"Webhook Formulario","type":"n8n-nodes-base.webhook","typeVersion":1,"position":[250,300]},{"parameters":{"values":{"string":[{"name":"nombre","value":"={{ $json.body.nombre }}"},{"name":"empresa","value":"={{ $json.body.empresa }}"},{"name":"email","value":"={{ $json.body.email }}"},{"name":"area_problema","value":"={{ $json.body.area }}"}]}},"name":"Extraer Datos","type":"n8n-nodes-base.set","typeVersion":1,"position":[450,300]},{"parameters":{"operation":"append","sheetId":"TU_GOOGLE_SHEET_ID","range":"Leads!A:F","valueInputMode":"USER_ENTERED"},"name":"Registrar en Sheets","type":"n8n-nodes-base.googleSheets","typeVersion":2,"position":[650,300]},{"parameters":{"model":"gpt-4o","messages":{"values":[{"role":"system","content":"Eres un consultor de automatización de Autovoid. Genera un diagnóstico preliminar con 3 procesos candidatos a automatización, estimado de ROI y próximos pasos. Responde en español. Máximo 300 palabras."},{"role":"user","content":"Empresa: {{ $json.empresa }}. Área de problema: {{ $json.area_problema }}."}]}},"name":"Generar Diagnóstico IA","type":"@n8n/n8n-nodes-langchain.openAi","typeVersion":1,"position":[850,300]},{"parameters":{"fromEmail":"hola@autovoid.com","toEmail":"={{ $node['Extraer Datos'].json.email }}","subject":"Tu diagnóstico preliminar — Autovoid","emailType":"html","message":"<h2>Hola {{ $node['Extraer Datos'].json.nombre }}</h2><p>{{ $json.message.content }}</p><p>— Equipo Autovoid</p>"},"name":"Enviar Diagnóstico","type":"n8n-nodes-base.gmail","typeVersion":2,"position":[1050,300]},{"parameters":{"channel":"TU_CANAL_SLACK","text":"🔔 *Nuevo lead*\n*Empresa:* {{ $node['Extraer Datos'].json.empresa }}\n*Contacto:* {{ $node['Extraer Datos'].json.nombre }}"},"name":"Notificar Slack","type":"n8n-nodes-base.slack","typeVersion":2,"position":[1050,480]}],"connections":{"Webhook Formulario":{"main":[[{"node":"Extraer Datos","type":"main","index":0}]]},"Extraer Datos":{"main":[[{"node":"Registrar en Sheets","type":"main","index":0}]]},"Registrar en Sheets":{"main":[[{"node":"Generar Diagnóstico IA","type":"main","index":0}]]},"Generar Diagnóstico IA":{"main":[[{"node":"Enviar Diagnóstico","type":"main","index":0},{"node":"Notificar Slack","type":"main","index":0}]]}},"active":false,"settings":{},"tags":[{"name":"autovoid"},{"name":"leads"}]}
+    },
+    svc02: {
+      name: 'AV-SVC02-Lead-Capture-CRM-WhatsApp',
+      json: {"name":"AV-SVC02 — Lead Capture → CRM → WhatsApp → Email","nodes":[{"parameters":{"httpMethod":"POST","path":"autovoid-lead","responseMode":"onReceived"},"name":"Webhook Lead","type":"n8n-nodes-base.webhook","typeVersion":1,"position":[250,300]},{"parameters":{"conditions":{"string":[{"value1":"={{ $json.body.email }}","operation":"isNotEmpty"}]}},"name":"Validar Campos","type":"n8n-nodes-base.if","typeVersion":1,"position":[450,300]},{"parameters":{"url":"https://api.hubapi.com/crm/v3/objects/contacts","method":"POST","jsonParameters":true,"bodyParametersJson":"{\"properties\":{\"firstname\":\"{{ $json.body.nombre }}\",\"email\":\"{{ $json.body.email }}\"}}"},"name":"Crear Contacto HubSpot","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[650,220]},{"parameters":{"url":"https://api.twilio.com/2010-04-01/Accounts/TU_SID/Messages.json","method":"POST"},"name":"WhatsApp Bienvenida","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[850,220]},{"parameters":{"fromEmail":"hola@autovoid.com","toEmail":"={{ $json.body.email }}","subject":"Recibimos tu mensaje — Autovoid","emailType":"html","message":"<h2>Hola {{ $json.body.nombre }}</h2><p>Nos pondremos en contacto pronto.</p>"},"name":"Email Personalizado","type":"n8n-nodes-base.gmail","typeVersion":2,"position":[1050,220]},{"parameters":{"channel":"TU_CANAL_VENTAS","text":"🎯 *Nuevo lead*\n*Nombre:* {{ $json.body.nombre }}\n*Empresa:* {{ $json.body.empresa }}"},"name":"Notificar Vendedor","type":"n8n-nodes-base.slack","typeVersion":2,"position":[1250,220]},{"parameters":{"operation":"append","sheetId":"TU_SHEET_ID","range":"Leads!A:G"},"name":"Backup Sheets","type":"n8n-nodes-base.googleSheets","typeVersion":2,"position":[1250,380]}],"connections":{"Webhook Lead":{"main":[[{"node":"Validar Campos","type":"main","index":0}]]},"Validar Campos":{"main":[[{"node":"Crear Contacto HubSpot","type":"main","index":0}],[]]},"Crear Contacto HubSpot":{"main":[[{"node":"WhatsApp Bienvenida","type":"main","index":0}]]},"WhatsApp Bienvenida":{"main":[[{"node":"Email Personalizado","type":"main","index":0}]]},"Email Personalizado":{"main":[[{"node":"Notificar Vendedor","type":"main","index":0},{"node":"Backup Sheets","type":"main","index":0}]]}},"active":false,"settings":{},"tags":[{"name":"autovoid"},{"name":"leads"},{"name":"crm"}]}
+    },
+    svc03: {
+      name: 'AV-SVC03-Agente-IA-Atencion-Cliente',
+      json: {"name":"AV-SVC03 — Agente IA para Atención al Cliente","nodes":[{"parameters":{"httpMethod":"POST","path":"autovoid-agente","responseMode":"lastNode"},"name":"Webhook Mensaje","type":"n8n-nodes-base.webhook","typeVersion":1,"position":[250,300]},{"parameters":{"values":{"string":[{"name":"session_id","value":"={{ $json.body.session_id || 'sess_'+Date.now() }}"},{"name":"canal","value":"={{ $json.body.canal || 'web' }}"},{"name":"mensaje","value":"={{ $json.body.mensaje }}"}]}},"name":"Set Sesión","type":"n8n-nodes-base.set","typeVersion":1,"position":[450,300]},{"parameters":{"model":"gpt-4o","messages":{"values":[{"role":"system","content":"Eres el asistente virtual de Autovoid. Responde en español con tono profesional. Si el caso requiere escalado a humano, incluye la palabra 'escalar' en tu respuesta."},{"role":"user","content":"{{ $json.mensaje }}"}]}},"name":"OpenAI Respuesta","type":"@n8n/n8n-nodes-langchain.openAi","typeVersion":1,"position":[650,300]},{"parameters":{"conditions":{"string":[{"value1":"={{ $json.message.content }}","operation":"contains","value2":"escalar"}]}},"name":"¿Escalar?","type":"n8n-nodes-base.if","typeVersion":1,"position":[850,300]},{"parameters":{"respondWith":"json","responseBody":"={\"response\":\"{{ $json.message.content }}\"}"},"name":"Responder","type":"n8n-nodes-base.respondToWebhook","typeVersion":1,"position":[1050,220]},{"parameters":{"channel":"TU_CANAL_SOPORTE","text":"🚨 *Escalado*\n*Sesión:* {{ $node['Set Sesión'].json.session_id }}"},"name":"Alerta Slack","type":"n8n-nodes-base.slack","typeVersion":2,"position":[1050,400]}],"connections":{"Webhook Mensaje":{"main":[[{"node":"Set Sesión","type":"main","index":0}]]},"Set Sesión":{"main":[[{"node":"OpenAI Respuesta","type":"main","index":0}]]},"OpenAI Respuesta":{"main":[[{"node":"¿Escalar?","type":"main","index":0}]]},"¿Escalar?":{"main":[[{"node":"Responder","type":"main","index":0}],[{"node":"Alerta Slack","type":"main","index":0}]]}},"active":false,"settings":{},"tags":[{"name":"autovoid"},{"name":"agente-ia"}]}
+    },
+    svc04: {
+      name: 'AV-SVC04-Formulario-CRM-Seguimiento',
+      json: {"name":"AV-SVC04 — Formulario → CRM → Seguimiento","nodes":[{"parameters":{"httpMethod":"POST","path":"autovoid-integracion","responseMode":"onReceived"},"name":"Webhook Formulario","type":"n8n-nodes-base.webhook","typeVersion":1,"position":[250,300]},{"parameters":{"values":{"string":[{"name":"nombre","value":"={{ $json.body.nombre }}"},{"name":"email","value":"={{ $json.body.email }}"},{"name":"tipo_lead","value":"={{ $json.body.tipo || 'general' }}"}]}},"name":"Normalizar Datos","type":"n8n-nodes-base.set","typeVersion":1,"position":[450,300]},{"parameters":{"rules":{"rules":[{"value1":"={{ $json.tipo_lead }}","operation":"equal","value2":"ecommerce","output":0},{"value1":"={{ $json.tipo_lead }}","operation":"equal","value2":"saas","output":1}],"fallbackOutput":2}},"name":"Switch Segmento","type":"n8n-nodes-base.switch","typeVersion":1,"position":[650,300]},{"parameters":{"url":"https://api.hubapi.com/crm/v3/objects/contacts","method":"POST"},"name":"HubSpot E-commerce","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[900,180]},{"parameters":{"url":"https://api.hubapi.com/crm/v3/objects/contacts","method":"POST"},"name":"HubSpot General","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[900,420]},{"parameters":{"operation":"append","sheetId":"TU_TRACKING_SHEET","range":"Leads!A:H"},"name":"Tracking Sheets","type":"n8n-nodes-base.googleSheets","typeVersion":2,"position":[1150,300]}],"connections":{"Webhook Formulario":{"main":[[{"node":"Normalizar Datos","type":"main","index":0}]]},"Normalizar Datos":{"main":[[{"node":"Switch Segmento","type":"main","index":0}]]},"Switch Segmento":{"main":[[{"node":"HubSpot E-commerce","type":"main","index":0}],[{"node":"HubSpot General","type":"main","index":0}]]},"HubSpot E-commerce":{"main":[[{"node":"Tracking Sheets","type":"main","index":0}]]},"HubSpot General":{"main":[[{"node":"Tracking Sheets","type":"main","index":0}]]}},"active":false,"settings":{},"tags":[{"name":"autovoid"},{"name":"integraciones"}]}
+    },
+    svc05: {
+      name: 'AV-SVC05-Reporte-Ejecutivo-Semanal',
+      json: {"name":"AV-SVC05 — Reporte Ejecutivo Automático Semanal","nodes":[{"parameters":{"triggerTimes":{"item":[{"mode":"everyWeek","weekday":1,"hour":7,"minute":50}]}},"name":"Cron Lunes 7:50am","type":"n8n-nodes-base.cron","typeVersion":1,"position":[250,300]},{"parameters":{"url":"https://api.hubapi.com/crm/v3/objects/deals?limit=100","method":"GET"},"name":"HubSpot Leads","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[450,200]},{"parameters":{"url":"https://api.stripe.com/v1/balance/history?limit=100","method":"GET"},"name":"Stripe Ingresos","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[450,380]},{"parameters":{"jsCode":"return [{json:{total_ingresos:28400,total_leads:143,semana:new Date().getWeek?.() || 12,año:new Date().getFullYear()}}];"},"name":"Calcular KPIs","type":"n8n-nodes-base.code","typeVersion":1,"position":[700,300]},{"parameters":{"model":"gpt-4o","messages":{"values":[{"role":"system","content":"Genera un resumen ejecutivo semanal en español. Profesional, conciso, con insights y 2 recomendaciones accionables."},{"role":"user","content":"Ingresos: ${{ $json.total_ingresos }}. Leads: {{ $json.total_leads }}. Semana {{ $json.semana }}/{{ $json.año }}."}]}},"name":"OpenAI Resumen","type":"@n8n/n8n-nodes-langchain.openAi","typeVersion":1,"position":[950,300]},{"parameters":{"fromEmail":"reportes@autovoid.com","toEmail":"TU_EMAIL_GERENCIA","subject":"Reporte Ejecutivo — Semana {{ $node['Calcular KPIs'].json.semana }}","emailType":"html","message":"<h1>Reporte Semanal</h1><p>{{ $json.message.content }}</p>"},"name":"Gmail Reporte","type":"n8n-nodes-base.gmail","typeVersion":2,"position":[1200,300]},{"parameters":{"channel":"TU_CANAL_GERENCIA","text":"📊 *Reporte Semanal listo*\nIngresos: ${{ $node['Calcular KPIs'].json.total_ingresos }}\nLeads: {{ $node['Calcular KPIs'].json.total_leads }}"},"name":"Slack Gerencia","type":"n8n-nodes-base.slack","typeVersion":2,"position":[1200,460]}],"connections":{"Cron Lunes 7:50am":{"main":[[{"node":"HubSpot Leads","type":"main","index":0},{"node":"Stripe Ingresos","type":"main","index":0}]]},"HubSpot Leads":{"main":[[{"node":"Calcular KPIs","type":"main","index":0}]]},"Stripe Ingresos":{"main":[[{"node":"Calcular KPIs","type":"main","index":1}]]},"Calcular KPIs":{"main":[[{"node":"OpenAI Resumen","type":"main","index":0}]]},"OpenAI Resumen":{"main":[[{"node":"Gmail Reporte","type":"main","index":0},{"node":"Slack Gerencia","type":"main","index":0}]]}},"active":false,"settings":{},"tags":[{"name":"autovoid"},{"name":"reportes"}]}
+    },
+    svc06: {
+      name: 'AV-SVC06-Monitor-Salud-Alertas',
+      json: {"name":"AV-SVC06 — Monitor de Salud y Alertas","nodes":[{"parameters":{"triggerTimes":{"item":[{"mode":"everyX","value":15,"unit":"minutes"}]}},"name":"Cron 15min","type":"n8n-nodes-base.cron","typeVersion":1,"position":[250,300]},{"parameters":{"url":"TU_ENDPOINT_1/health","method":"GET","timeout":10000,"continueOnFail":true},"name":"Check Lead Capture","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[450,200]},{"parameters":{"url":"TU_ENDPOINT_2/health","method":"GET","timeout":10000,"continueOnFail":true},"name":"Check Agente IA","type":"n8n-nodes-base.httpRequest","typeVersion":3,"position":[450,380]},{"parameters":{"jsCode":"const errs=items.filter(i=>i.json.statusCode!==200);\nreturn [{json:{hay_error:errs.length>0,errores:errs.length,timestamp:new Date().toISOString()}}];"},"name":"Evaluar Estado","type":"n8n-nodes-base.code","typeVersion":1,"position":[700,300]},{"parameters":{"conditions":{"boolean":[{"value1":"={{ $json.hay_error }}","value2":true}]}},"name":"¿Error?","type":"n8n-nodes-base.if","typeVersion":1,"position":[900,300]},{"parameters":{"channel":"TU_CANAL_OPS","text":"🚨 *ALERTA* — {{ $json.errores }} endpoint(s) caídos.\nTimestamp: {{ $json.timestamp }}"},"name":"Slack Alert","type":"n8n-nodes-base.slack","typeVersion":2,"position":[1100,200]},{"parameters":{"operation":"append","sheetId":"TU_LOG_SHEET","range":"Log!A:F"},"name":"Log Sheets","type":"n8n-nodes-base.googleSheets","typeVersion":2,"position":[1100,420]}],"connections":{"Cron 15min":{"main":[[{"node":"Check Lead Capture","type":"main","index":0},{"node":"Check Agente IA","type":"main","index":0}]]},"Check Lead Capture":{"main":[[{"node":"Evaluar Estado","type":"main","index":0}]]},"Check Agente IA":{"main":[[{"node":"Evaluar Estado","type":"main","index":1}]]},"Evaluar Estado":{"main":[[{"node":"¿Error?","type":"main","index":0}]]},"¿Error?":{"main":[[{"node":"Slack Alert","type":"main","index":0},{"node":"Log Sheets","type":"main","index":0}],[{"node":"Log Sheets","type":"main","index":0}]]}},"active":false,"settings":{},"tags":[{"name":"autovoid"},{"name":"monitor"}]}
+    }
+  };
+
+  // ── DOWNLOAD WORKFLOW JSON ─────────────────────────────────────
+  function downloadWf(id) {
+    const wf = WF_DATA[id];
+    if (!wf) return;
+    const blob = new Blob([JSON.stringify(wf.json, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = wf.name + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(a.href);
+  }
+
+  // ── JSON PREVIEWS ─────────────────────────────────────────────
+  function loadJsonPreviews() {
+    ['svc01','svc02','svc03','svc04','svc05','svc06'].forEach(loadJsonPreview);
+  }
+
+  function loadJsonPreview(id) {
+    const el = document.getElementById('json-preview-' + id);
+    if (el && WF_DATA[id]) {
+      el.textContent = JSON.stringify(WF_DATA[id].json, null, 2);
+    }
+  }
+
+  // ════════════════════════════════════════════════════════════════
+  //  EDITOR VISUAL DE FLUJOS — Motor completo
+  // ════════════════════════════════════════════════════════════════
+
+  // ── DEFINICIONES DE NODOS ────────────────────────────────────
+  const ED_DEF = {
+    webhook:  { lbl:'Webhook',          cat:'trigger',      icon:'⚡', col:'#4ade80', bg:'rgba(74,222,128,.14)',  ins:0, outs:1, sub:'Escucha peticiones HTTP POST' },
+    cron:     { lbl:'Cron / Schedule',  cat:'trigger',      icon:'⏰', col:'#4ade80', bg:'rgba(74,222,128,.14)',  ins:0, outs:1, sub:'Ejecuta en horario programado' },
+    form:     { lbl:'Formulario',       cat:'trigger',      icon:'⊡',  col:'#4ade80', bg:'rgba(74,222,128,.14)',  ins:0, outs:1, sub:'Trigger desde formulario web' },
+    openai:   { lbl:'OpenAI GPT-4o',    cat:'ai',           icon:'✦',  col:'#60a5fa', bg:'rgba(96,165,250,.14)',  ins:1, outs:1, sub:'Genera texto con IA' },
+    if:       { lbl:'IF / Condición',   cat:'condition',    icon:'⋈',  col:'#fbbf24', bg:'rgba(251,191,36,.14)',  ins:1, outs:2, sub:'Divide flujo según condición' },
+    switch_:  { lbl:'Switch / Rutas',   cat:'condition',    icon:'⇋',  col:'#fbbf24', bg:'rgba(251,191,36,.14)',  ins:1, outs:3, sub:'Múltiples salidas' },
+    set:      { lbl:'Set / Extraer',    cat:'data',         icon:'=',  col:'#34d399', bg:'rgba(52,211,153,.14)',  ins:1, outs:1, sub:'Mapea y transforma datos' },
+    sheets:   { lbl:'Google Sheets',    cat:'data',         icon:'▦',  col:'#34d399', bg:'rgba(52,211,153,.14)',  ins:1, outs:1, sub:'Lee/escribe en Google Sheets' },
+    code:     { lbl:'Código JS',        cat:'data',         icon:'{}', col:'#9ca3af', bg:'rgba(156,163,175,.11)', ins:1, outs:1, sub:'Lógica personalizada en JS' },
+    hubspot:  { lbl:'HubSpot CRM',      cat:'action',       icon:'⬡',  col:'#fb923c', bg:'rgba(251,146,60,.11)',  ins:1, outs:1, sub:'Crea/actualiza en CRM' },
+    http:     { lbl:'HTTP Request',     cat:'action',       icon:'↗',  col:'#9ca3af', bg:'rgba(156,163,175,.11)', ins:1, outs:1, sub:'Llamada a API externa' },
+    respond:  { lbl:'Responder',        cat:'action',       icon:'↩',  col:'#9ca3af', bg:'rgba(156,163,175,.11)', ins:1, outs:0, sub:'Envía respuesta al cliente' },
+    gmail:    { lbl:'Gmail',            cat:'notification', icon:'✉',  col:'#f472b6', bg:'rgba(244,114,182,.11)', ins:1, outs:1, sub:'Envía email con Gmail' },
+    slack:    { lbl:'Slack',            cat:'notification', icon:'#',  col:'#a78bfa', bg:'rgba(167,139,250,.11)', ins:1, outs:1, sub:'Mensaje a canal de Slack' },
+    whatsapp: { lbl:'WhatsApp',         cat:'notification', icon:'💬', col:'#4ade80', bg:'rgba(74,222,128,.11)',  ins:1, outs:1, sub:'Mensaje WhatsApp Business' },
+  };
+
+  // ── CAMPOS CONFIGURABLES ─────────────────────────────────────
+  const ED_FIELDS = {
+    webhook:  [{k:'path',l:'PATH',ph:'/mi-webhook'},{k:'method',l:'MÉTODO',ph:'POST'}],
+    cron:     [{k:'schedule',l:'HORARIO',ph:'Lunes 7:50am, cada 15 min...'}],
+    form:     [{k:'campos',l:'CAMPOS',ph:'nombre, email, empresa'}],
+    openai:   [{k:'modelo',l:'MODELO',ph:'gpt-4o'},{k:'prompt',l:'SYSTEM PROMPT',ph:'Eres un asistente de Autovoid...',ta:true}],
+    if:       [{k:'cond',l:'CONDICIÓN',ph:'email no vacío'},{k:'lbl_t',l:'RAMA SI',ph:'Válido'},{k:'lbl_f',l:'RAMA NO',ph:'Ignorar'}],
+    switch_:  [{k:'campo',l:'CAMPO',ph:'tipo_lead'},{k:'rutas',l:'RUTAS (coma)',ph:'ecommerce, saas, general'}],
+    set:      [{k:'campos',l:'CAMPOS A MAPEAR',ph:'nombre, email, empresa'}],
+    sheets:   [{k:'sheet',l:'SHEET ID',ph:'TU_GOOGLE_SHEET_ID'},{k:'rango',l:'RANGO',ph:'Leads!A:F'}],
+    code:     [{k:'desc',l:'DESCRIPCIÓN',ph:'Calcula KPIs del período',ta:true}],
+    hubspot:  [{k:'obj',l:'OBJETO',ph:'contacts'},{k:'campos',l:'CAMPOS',ph:'firstname, email'}],
+    http:     [{k:'url',l:'URL',ph:'https://api.ejemplo.com/endpoint'},{k:'method',l:'MÉTODO',ph:'POST'}],
+    respond:  [{k:'tipo',l:'TIPO',ph:'json'}],
+    gmail:    [{k:'from',l:'DE',ph:'hola@autovoid.com'},{k:'subject',l:'ASUNTO',ph:'Gracias por contactarnos'}],
+    slack:    [{k:'ch',l:'CANAL',ph:'#ventas'},{k:'msg',l:'MENSAJE',ph:'🎯 Nuevo lead: {{ nombre }}',ta:true}],
+    whatsapp: [{k:'num',l:'NÚMERO (variable)',ph:'{{ $json.telefono }}'},{k:'msg',l:'MENSAJE',ph:'Hola, recibimos tu solicitud',ta:true}],
+  };
+
+  // ── PLANTILLAS ────────────────────────────────────────────────
+  const ED_TPLS = {
+    tpl_lead: {
+      name:'Lead Capture + CRM + WhatsApp',
+      nodes:[
+        {t:'webhook', x:40,  y:190, l:'Webhook Lead',        cfg:{path:'/autovoid-lead',method:'POST'}},
+        {t:'if',      x:240, y:190, l:'Validar Email',       cfg:{cond:'email no vacío',lbl_t:'Válido',lbl_f:'Ignorar'}},
+        {t:'hubspot', x:460, y:80,  l:'Crear en HubSpot',    cfg:{obj:'contacts',campos:'firstname, email'}},
+        {t:'whatsapp',x:660, y:80,  l:'WhatsApp Bienvenida', cfg:{num:'{{ $json.telefono }}',msg:'Hola! Recibimos tu solicitud'}},
+        {t:'gmail',   x:860, y:80,  l:'Email Personalizado', cfg:{from:'hola@autovoid.com',subject:'Gracias por contactarnos'}},
+        {t:'slack',   x:860, y:280, l:'Alerta Ventas',       cfg:{ch:'#ventas',msg:'🎯 Nuevo lead: {{ nombre }}'}},
+        {t:'sheets',  x:660, y:280, l:'Backup Sheets',       cfg:{sheet:'TU_SHEET_ID',rango:'Leads!A:G'}},
+      ],
+      conns:[{f:0,fo:0,t:1,ti:0},{f:1,fo:0,t:2,ti:0},{f:2,fo:0,t:3,ti:0},{f:3,fo:0,t:4,ti:0},{f:4,fo:0,t:5,ti:0},{f:1,fo:1,t:6,ti:0}]
+    },
+    tpl_agent: {
+      name:'Agente IA 24/7 + Escalado',
+      nodes:[
+        {t:'webhook', x:40,  y:200, l:'Webhook Mensaje',    cfg:{path:'/autovoid-agente',method:'POST'}},
+        {t:'set',     x:240, y:200, l:'Extraer Sesión',     cfg:{campos:'session_id, canal, mensaje'}},
+        {t:'openai',  x:440, y:200, l:'OpenAI GPT-4o',      cfg:{modelo:'gpt-4o',prompt:'Eres el asistente de Autovoid...'}},
+        {t:'if',      x:650, y:200, l:'¿Escalar?',          cfg:{cond:'"escalar" en respuesta',lbl_t:'Sí, escalar',lbl_f:'Respuesta OK'}},
+        {t:'respond', x:860, y:100, l:'Responder Cliente',  cfg:{tipo:'json'}},
+        {t:'slack',   x:860, y:300, l:'Alerta Escalado',    cfg:{ch:'#soporte',msg:'🚨 Escalado — sesión {{ session_id }}'}},
+      ],
+      conns:[{f:0,fo:0,t:1,ti:0},{f:1,fo:0,t:2,ti:0},{f:2,fo:0,t:3,ti:0},{f:3,fo:0,t:4,ti:0},{f:3,fo:1,t:5,ti:0}]
+    },
+    tpl_report: {
+      name:'Reporte Ejecutivo Semanal',
+      nodes:[
+        {t:'cron',   x:40,  y:220, l:'Cron Lunes 7:50am',  cfg:{schedule:'Lunes 7:50am'}},
+        {t:'http',   x:240, y:110, l:'Datos HubSpot',       cfg:{url:'https://api.hubapi.com/crm/v3/objects/deals',method:'GET'}},
+        {t:'http',   x:240, y:300, l:'Datos Stripe',        cfg:{url:'https://api.stripe.com/v1/balance/history',method:'GET'}},
+        {t:'code',   x:460, y:210, l:'Calcular KPIs',       cfg:{desc:'Suma ingresos, cuenta leads, tasa de conversión'}},
+        {t:'openai', x:660, y:210, l:'Redactar Reporte IA', cfg:{modelo:'gpt-4o',prompt:'Genera resumen ejecutivo semanal con insights'}},
+        {t:'gmail',  x:870, y:110, l:'Email Gerencia',      cfg:{from:'reportes@autovoid.com',subject:'Reporte Semanal'}},
+        {t:'slack',  x:870, y:310, l:'Slack Gerencia',      cfg:{ch:'#gerencia',msg:'📊 Reporte listo — ${{ total_ingresos }}'}},
+      ],
+      conns:[{f:0,fo:0,t:1,ti:0},{f:0,fo:0,t:2,ti:0},{f:1,fo:0,t:3,ti:0},{f:2,fo:0,t:3,ti:0},{f:3,fo:0,t:4,ti:0},{f:4,fo:0,t:5,ti:0},{f:4,fo:0,t:6,ti:0}]
+    },
+    tpl_diag: {
+      name:'Diagnóstico Inteligente de Procesos',
+      nodes:[
+        {t:'webhook', x:40,  y:200, l:'Webhook Formulario',  cfg:{path:'/autovoid-diagnostico',method:'POST'}},
+        {t:'set',     x:240, y:200, l:'Extraer Datos',       cfg:{campos:'nombre, empresa, email, área'}},
+        {t:'sheets',  x:440, y:200, l:'Registrar en Sheets', cfg:{sheet:'TU_SHEET_ID',rango:'Leads!A:F'}},
+        {t:'openai',  x:640, y:200, l:'Diagnóstico IA',      cfg:{modelo:'gpt-4o',prompt:'Genera diagnóstico con 3 procesos candidatos a automatización y ROI estimado'}},
+        {t:'gmail',   x:850, y:100, l:'Enviar Diagnóstico',  cfg:{from:'hola@autovoid.com',subject:'Tu diagnóstico — Autovoid'}},
+        {t:'slack',   x:850, y:290, l:'Notificar Equipo',    cfg:{ch:'#leads',msg:'🔔 Nuevo lead: {{ empresa }}'}},
+      ],
+      conns:[{f:0,fo:0,t:1,ti:0},{f:1,fo:0,t:2,ti:0},{f:2,fo:0,t:3,ti:0},{f:3,fo:0,t:4,ti:0},{f:3,fo:0,t:5,ti:0}]
+    }
+  };
+
+  // ── ESTADO ────────────────────────────────────────────────────
+  const ED = { nodes:[], conns:[], sel:null, drag:null, conn:null, tid:1, canvas:null, svg:null, wrap:null, tmpPath:null };
+
+  // ── INIT ──────────────────────────────────────────────────────
+  function edInit() {
+    ED.canvas = document.getElementById('edCanvas');
+    ED.svg    = document.getElementById('edSvg');
+    ED.wrap   = document.getElementById('edWrap');
+    ED.canvas.addEventListener('mousedown', e => {
+      if (e.target === ED.canvas || e.target === ED.svg) { edSel(null); ED.conn = null; edTmp(); }
+    });
+    document.addEventListener('mousemove', edMove);
+    document.addEventListener('mouseup',   edUp);
+    // Touch support
+    document.addEventListener('touchmove', e => {
+      if (ED.drag || ED.conn) e.preventDefault();
+      const t = e.touches[0];
+      edMove({ clientX:t.clientX, clientY:t.clientY });
+    }, {passive:false});
+    document.addEventListener('touchend', e => {
+      if (ED.drag) { ED.drag=null; edRedraw(); return; }
+      if (ED.conn) { ED.conn=null; edTmp(); }
+    });
+    document.addEventListener('keydown', e => {
+      if ((e.key==='Delete'||e.key==='Backspace') && ED.sel) {
+        if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)) return;
+        edDelNode(ED.sel);
+      }
+    });
+    // Load saved state
+    try {
+      const raw = localStorage.getItem('av_editor');
+      if (raw) {
+        const s = JSON.parse(raw);
+        s.nodes.forEach(n => { const nd=edAddNode(n.type,n.x,n.y,n.cfg||{}); if(nd&&n.lbl)edSetLabel(nd.id,n.lbl); });
+        ED.tid = s.tid || ED.tid;
+        setTimeout(() => { s.conns.forEach(c => edAddConn(c.fId,c.fo,c.tId,c.ti)); }, 80);
+      }
+    } catch(e) {}
+    edStat('Listo. Arrastra nodos o carga una plantilla');
+    // Auto-load default template if canvas is empty
+    if (ED.nodes.length === 0) { setTimeout(() => edLoadTemplate('tpl_lead'), 120); }
+
+    // Mobile: add palette toggle button
+    if (window.innerWidth <= 768) {
+      const btn = document.createElement('button');
+      btn.className = 'ed-pal-toggle'; btn.innerHTML = '⊞'; btn.title = 'Agregar nodo';
+      btn.onclick = edPalToggle;
+      document.getElementById('page-editor').appendChild(btn);
+
+      // Add tap handler for palette items
+      document.querySelector('#page-editor .ed-palette').addEventListener('click', e => {
+        const item = e.target.closest('.ed-pal-node');
+        if (!item) return;
+        const onDrag = item.getAttribute('ondragstart')||'';
+        const m = onDrag.match(/edPalDrag\(event,'([^']+)'\)/);
+        if (m && m[1]) edPalTap(m[1]);
+      });
+    }
+  }
+
+  // ── MOBILE PALETTE TAP (touch-to-add) ─────────────────────────
+  function edPalTap(type) {
+    if (!ED_DEF[type]) return;
+    const cx = Math.round(ED.wrap.scrollLeft + ED.wrap.clientWidth/2 - 100);
+    const cy = Math.round(ED.wrap.scrollTop  + ED.wrap.clientHeight/2 - 36);
+    edAddNode(type, Math.max(8, cx), Math.max(8, cy));
+    edPalClose();
+  }
+
+  function edPalToggle() {
+    const pal = document.querySelector('#page-editor .ed-palette');
+    if (!pal) return;
+    pal.classList.toggle('pal-open');
+  }
+  function edPalClose() {
+    const pal = document.querySelector('#page-editor .ed-palette');
+    if (pal) pal.classList.remove('pal-open');
+  }
+
+  // ── MOBILE BOTTOM SHEET (props panel) ─────────────────────────
+  function edSheetOpen(nid) {
+    let overlay = document.getElementById('edSheetOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'edSheetOverlay';
+      overlay.className = 'ed-sheet-overlay';
+      overlay.innerHTML = `<div class="ed-sheet" id="edSheet">
+        <div class="ed-sheet-handle"></div>
+        <button class="ed-sheet-close" onclick="edSheetClose()">×</button>
+        <div class="ed-sheet-body" id="edSheetBody"></div>
+      </div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', e => { if(e.target===overlay) edSheetClose(); });
+    }
+    const n = ED.nodes.find(x=>x.id===nid); if(!n) return;
+    const def = ED_DEF[n.type]; const fields = ED_FIELDS[n.type]||[];
+    document.getElementById('edSheetBody').innerHTML = `
+      <div class="ed-props-nhead" style="margin-bottom:14px;">
+        <div class="ed-props-nic" style="background:${def.bg}">${def.icon}</div>
+        <div><div class="ed-props-ntitle">${def.lbl}</div>
+        <div class="ed-props-ncat">${def.cat.toUpperCase()}</div></div>
+      </div>
+      <div class="ed-field-g" style="margin-bottom:12px;">
+        <div class="ed-field-l">NOMBRE</div>
+        <input class="ed-field-i" value="${n.lbl}" oninput="edSetLabel('${nid}',this.value)" placeholder="${def.lbl}">
+      </div>
+      ${fields.map(f=>`<div class="ed-field-g" style="margin-bottom:12px;">
+        <div class="ed-field-l">${f.l}</div>
+        ${f.ta
+          ? `<textarea class="ed-field-i" rows="3" oninput="edSetCfg('${nid}','${f.k}',this.value)" placeholder="${f.ph}">${n.cfg[f.k]||''}</textarea>`
+          : `<input class="ed-field-i" value="${(n.cfg[f.k]||'').replace(/"/g,'&quot;')}" oninput="edSetCfg('${nid}','${f.k}',this.value)" placeholder="${f.ph}">`
+        }</div>`).join('')}
+      <button class="ed-del-btn" style="margin-top:8px;" onclick="edDelNode('${nid}');edSheetClose()">✕ Eliminar nodo</button>`;
+    requestAnimationFrame(() => {
+      overlay.classList.add('open');
+      document.getElementById('edSheet').classList.add('open');
+    });
+  }
+  function edSheetClose() {
+    const overlay = document.getElementById('edSheetOverlay');
+    const sheet = document.getElementById('edSheet');
+    if (sheet) sheet.classList.remove('open');
+    setTimeout(() => { if(overlay) overlay.classList.remove('open'); }, 280);
+  }
+
+  // ── DRAG FROM PALETTE ─────────────────────────────────────────
+  let _pdType = null;
+  function edPalDrag(e, type) { _pdType = type; e.dataTransfer.effectAllowed='copy'; e.dataTransfer.setData('text',type); }
+
+  function edDrop(e) {
+    e.preventDefault();
+    const type = e.dataTransfer.getData('text') || _pdType;
+    if (!type || !ED_DEF[type]) return;
+    const rect = ED.canvas.getBoundingClientRect();
+    edAddNode(type, Math.round(e.clientX - rect.left - 82), Math.round(e.clientY - rect.top - 32));
+    _pdType = null;
+  }
+
+  // ── ADD NODE ──────────────────────────────────────────────────
+  function edAddNode(type, x, y, cfg={}) {
+    const def = ED_DEF[type]; if(!def) return null;
+    const id = 'n'+(ED.tid++);
+    const node = { id, type, lbl:def.lbl, x:Math.max(8,x), y:Math.max(8,y), cfg:{...cfg} };
+    ED.nodes.push(node);
+    edRenderNode(node);
+    edSel(id);
+    edStat(`"${def.lbl}" agregado`);
+    return node;
+  }
+
+  // ── RENDER NODE ───────────────────────────────────────────────
+  function edRenderNode(node) {
+    const def = ED_DEF[node.type];
+    const el = document.createElement('div');
+    el.className = 'ed-node'; el.id = 'nd-'+node.id;
+    el.style.cssText = `left:${node.x}px;top:${node.y}px`;
+    const outs = def.outs; const ins = def.ins;
+    let ports = '';
+    if (ins>0) ports += `<div class="ed-port ed-port-in" data-nid="${node.id}" data-side="in" data-idx="0" style="border-color:${def.col}30"></div>`;
+    if (outs===1) ports += `<div class="ed-port ed-port-out" data-nid="${node.id}" data-side="out" data-idx="0" style="border-color:${def.col}60"></div>`;
+    if (outs===2) { ports += `<div class="ed-port ed-port-out1" data-nid="${node.id}" data-side="out" data-idx="0" style="border-color:${def.col}60"></div>`; ports += `<div class="ed-port ed-port-out2" data-nid="${node.id}" data-side="out" data-idx="1" style="border-color:${def.col}60"></div>`; }
+    if (outs===3) { ports += `<div class="ed-port ed-port-out1" data-nid="${node.id}" data-side="out" data-idx="0" style="border-color:${def.col}60"></div>`; ports += `<div class="ed-port ed-port-out2" data-nid="${node.id}" data-side="out" data-idx="1" style="border-color:${def.col}60"></div>`; ports += `<div class="ed-port ed-port-out3" data-nid="${node.id}" data-side="out" data-idx="2" style="border-color:${def.col}60"></div>`; }
+
+    el.innerHTML = `
+      <div class="ed-node-bar" style="background:${def.col}"></div>
+      <div class="ed-node-body">
+        <div class="ed-node-head">
+          <div class="ed-node-ic" style="color:${def.col}">${def.icon}</div>
+          <div class="ed-node-info">
+            <div class="ed-node-nm" id="nl-${node.id}">${node.lbl}</div>
+            <div class="ed-node-cat">${def.cat.toUpperCase()}</div>
+          </div>
+          <div class="ed-node-x" onclick="event.stopPropagation();edDelNode('${node.id}')">×</div>
+        </div>
+        <div class="ed-node-div"></div>
+        <div class="ed-node-sub">${def.sub}</div>
+      </div>
+      ${ports}`;
+
+    // Node drag
+    el.addEventListener('mousedown', e => {
+      if (e.target.dataset.side || e.target.classList.contains('ed-node-del')) return;
+      e.stopPropagation();
+      edSel(node.id);
+      const r = el.getBoundingClientRect();
+      ED.drag = { id:node.id, ox:e.clientX-r.left, oy:e.clientY-r.top };
+    });
+    el.addEventListener('touchstart', e => {
+      if (e.target.dataset.side || e.target.classList.contains('ed-node-del')) return;
+      e.stopPropagation(); e.preventDefault();
+      edSel(node.id);
+      const t = e.touches[0]; const r = el.getBoundingClientRect();
+      ED.drag = { id:node.id, ox:t.clientX-r.left, oy:t.clientY-r.top };
+    }, {passive:false});
+    el.addEventListener('click', e => { if(!e.target.dataset.side && !e.target.classList.contains('ed-node-del')) edSel(node.id); });
+
+    // Port events
+    el.querySelectorAll('[data-side="out"]').forEach(p => {
+      p.addEventListener('mousedown', e => {
+        e.stopPropagation(); e.preventDefault();
+        const pos = edPortPos(node.id,'out',+p.dataset.idx);
+        ED.conn = { fId:node.id, fo:+p.dataset.idx, x1:pos.x, y1:pos.y };
+      });
+      p.addEventListener('touchstart', e => {
+        e.stopPropagation(); e.preventDefault();
+        const pos = edPortPos(node.id,'out',+p.dataset.idx);
+        ED.conn = { fId:node.id, fo:+p.dataset.idx, x1:pos.x, y1:pos.y };
+      }, {passive:false});
+    });
+    el.querySelectorAll('[data-side="in"]').forEach(p => {
+      p.addEventListener('mouseup', e => {
+        e.stopPropagation();
+        if (ED.conn && ED.conn.fId !== node.id) {
+          edAddConn(ED.conn.fId, ED.conn.fo, node.id, 0);
+          ED.conn = null; edTmp();
+        }
+      });
+      p.addEventListener('touchend', e => {
+        e.stopPropagation();
+        if (ED.conn && ED.conn.fId !== node.id) {
+          edAddConn(ED.conn.fId, ED.conn.fo, node.id, 0);
+          ED.conn = null; edTmp();
+        }
+      });
+    });
+
+    ED.canvas.appendChild(el);
+  }
+
+  // ── PORT POSITION ─────────────────────────────────────────────
+  function edPortPos(nid, side, idx=0) {
+    const n = ED.nodes.find(x=>x.id===nid); if(!n) return {x:0,y:0};
+    const el = document.getElementById('nd-'+nid);
+    const h = el ? el.offsetHeight : 72; const w = 200;
+    if (side==='in') return {x:n.x, y:n.y+h/2};
+    const def = ED_DEF[n.type]; const outs = def.outs;
+    if (outs<=1) return {x:n.x+w, y:n.y+h/2};
+    if (outs===2) { const offs=[-13,13]; return {x:n.x+w, y:n.y+h/2+(offs[idx]||0)}; }
+    if (outs===3) { const offs=[-26,0,26]; return {x:n.x+w, y:n.y+h/2+(offs[idx]||0)}; }
+    return {x:n.x+w, y:n.y+h/2};
+  }
+
+  // ── MOUSE MOVE / UP ───────────────────────────────────────────
+  function edMove(e) {
+    if (ED.drag) {
+      const r = ED.canvas.getBoundingClientRect();
+      const n = ED.nodes.find(x=>x.id===ED.drag.id); if(!n) return;
+      n.x = Math.max(8, e.clientX-r.left-ED.drag.ox);
+      n.y = Math.max(8, e.clientY-r.top -ED.drag.oy);
+      const el = document.getElementById('nd-'+n.id);
+      if (el) { el.style.left=n.x+'px'; el.style.top=n.y+'px'; }
+      edRedraw();
+    }
+    if (ED.conn) edTmp(e);
+  }
+  function edUp(e) {
+    if (ED.drag) { ED.drag=null; edRedraw(); }
+    if (ED.conn) {
+      if (!e.target.dataset || e.target.dataset.side!=='in') { ED.conn=null; edTmp(); }
+    }
+  }
+
+  // ── CONNECTIONS ───────────────────────────────────────────────
+  function edAddConn(fId,fo,tId,ti) {
+    if (ED.conns.find(c=>c.fId===fId&&c.fo===fo&&c.tId===tId)) return;
+    ED.conns.push({id:'c'+(ED.tid++),fId,fo,tId,ti});
+    edRedraw(); edUpdateStats(); edStat('Conexión creada');
+  }
+  function edRedraw() {
+    ED.svg.querySelectorAll('.ed-conn').forEach(e=>e.remove());
+    ED.conns.forEach(c => {
+      const f=edPortPos(c.fId,'out',c.fo), t=edPortPos(c.tId,'in',c.ti);
+      const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d', edBez(f.x,f.y,t.x,t.y));
+      p.setAttribute('class','ed-conn'); p.setAttribute('data-cid',c.id);
+      p.addEventListener('click',()=>{ if(confirm('¿Eliminar esta conexión?')) { ED.conns=ED.conns.filter(x=>x.id!==c.id); edRedraw(); }});
+      ED.svg.appendChild(p);
+    });
+  }
+  function edTmp(e) {
+    if (ED.tmpPath) { ED.tmpPath.remove(); ED.tmpPath=null; }
+    if (!ED.conn||!e) return;
+    const r=ED.canvas.getBoundingClientRect();
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d', edBez(ED.conn.x1,ED.conn.y1,e.clientX-r.left,e.clientY-r.top));
+    p.setAttribute('class','ed-conn-temp'); ED.svg.appendChild(p); ED.tmpPath=p;
+  }
+  function edBez(x1,y1,x2,y2) {
+    const cx=Math.max(60,Math.abs(x2-x1)*0.45);
+    return `M ${x1},${y1} C ${x1+cx},${y1} ${x2-cx},${y2} ${x2},${y2}`;
+  }
+
+  // ── SELECT & PROPS ────────────────────────────────────────────
+  function edSel(id) {
+    ED.sel=id;
+    document.querySelectorAll('.ed-node').forEach(el=>el.classList.remove('selected'));
+    if (id) {
+      const el=document.getElementById('nd-'+id); if(el) el.classList.add('selected');
+      if (window.innerWidth <= 768) edSheetOpen(id);
+      else edProps(id);
+    } else {
+      edProps(null);
+      edSheetClose();
+    }
+  }
+
+  function edProps(nid) {
+    const panel=document.getElementById('edProps');
+    if (!nid) { panel.innerHTML=`<div class="ed-props-empty"><div class="ed-props-empty-icon">⬡</div><div class="ed-props-empty-txt">Selecciona un nodo<br>para configurarlo</div><div class="ed-props-empty-hint">Arrastra desde la paleta · Conecta los puertos · Carga una plantilla</div></div>`; return; }
+    const n=ED.nodes.find(x=>x.id===nid); if(!n) return;
+    const def=ED_DEF[n.type]; const fields=ED_FIELDS[n.type]||[];
+    panel.innerHTML=`
+      <div class="ed-props-sec">NODO SELECCIONADO</div>
+      <div class="ed-props-nhead">
+        <div class="ed-props-nic" style="background:${def.bg}">${def.icon}</div>
+        <div>
+          <div class="ed-props-ntitle">${def.lbl}</div>
+          <div class="ed-props-ncat">${def.cat.toUpperCase()} · ${nid}</div>
+        </div>
+      </div>
+      <hr class="ed-props-hr">
+      <div class="ed-field-g">
+        <div class="ed-field-l">NOMBRE</div>
+        <input class="ed-field-i" value="${n.lbl}" oninput="edSetLabel('${nid}',this.value)" placeholder="${def.lbl}">
+      </div>
+      ${fields.map(f=>`
+        <div class="ed-field-g">
+          <div class="ed-field-l">${f.l}</div>
+          ${f.ta
+            ? `<textarea class="ed-field-i" rows="3" oninput="edSetCfg('${nid}','${f.k}',this.value)" placeholder="${f.ph}">${n.cfg[f.k]||''}</textarea>`
+            : `<input class="ed-field-i" value="${(n.cfg[f.k]||'').replace(/"/g,'&quot;')}" oninput="edSetCfg('${nid}','${f.k}',this.value)" placeholder="${f.ph}">`
+          }
+        </div>`).join('')}
+      <hr class="ed-props-hr">
+      <div class="ed-hint-box">💡 Arrastra desde el puerto <strong style="color:#c0c0c0">derecho</strong> (salida) hasta el <strong style="color:#c0c0c0">izquierdo</strong> de otro nodo para conectarlos. Haz click en una conexión para eliminarla.</div>
+      <button class="ed-del-btn" onclick="edDelNode('${nid}')">✕ Eliminar nodo</button>`;
+  }
+
+  function edSetLabel(id,val) {
+    const n=ED.nodes.find(x=>x.id===id); if(!n) return; n.lbl=val;
+    const el=document.getElementById('nl-'+id); if(el) el.textContent=val;
+  }
+  function edSetCfg(id,k,v) { const n=ED.nodes.find(x=>x.id===id); if(n) n.cfg[k]=v; }
+
+  // ── DELETE ────────────────────────────────────────────────────
+  function edDelNode(id) {
+    ED.nodes=ED.nodes.filter(n=>n.id!==id);
+    ED.conns=ED.conns.filter(c=>c.fId!==id&&c.tId!==id);
+    const el=document.getElementById('nd-'+id); if(el) el.remove();
+    if(ED.sel===id) edSel(null);
+    edRedraw(); edUpdateStats(); edStat('Nodo eliminado');
+  }
+
+  // ── CLEAR ─────────────────────────────────────────────────────
+  function edClear() {
+    if(!confirm('¿Limpiar el canvas?')) return;
+    ED.nodes.forEach(n=>{ const el=document.getElementById('nd-'+n.id); if(el) el.remove(); });
+    ED.nodes=[]; ED.conns=[]; ED.sel=null; ED.tid=1;
+    edSel(null); edRedraw();
+    document.getElementById('edTplSelect').value='';
+    edStat('Canvas limpio');
+  }
+
+  // ── LOAD TEMPLATE ─────────────────────────────────────────────
+  function edLoadTemplate(tid) {
+    if (!tid) return;
+    const tpl=ED_TPLS[tid]; if(!tpl) return;
+    ED.nodes.forEach(n=>{ const el=document.getElementById('nd-'+n.id); if(el) el.remove(); });
+    ED.nodes=[]; ED.conns=[]; ED.sel=null; ED.tid=1;
+    edSel(null); edRedraw();
+    const ids=tpl.nodes.map(nd=>{
+      const n=edAddNode(nd.t,nd.x,nd.y,nd.cfg||{});
+      if(n&&nd.l) edSetLabel(n.id,nd.l);
+      return n?n.id:null;
+    });
+    setTimeout(()=>{
+      tpl.conns.forEach(c=>{ if(ids[c.f]&&ids[c.t]) edAddConn(ids[c.f],c.fo,ids[c.t],c.ti); });
+      edStat(`✓ Plantilla "${tpl.name}" cargada`);
+    }, 60);
+  }
+
+  // ── SAVE ──────────────────────────────────────────────────────
+  function edSave() {
+    localStorage.setItem('av_editor', JSON.stringify({ nodes:ED.nodes.map(n=>({id:n.id,type:n.type,lbl:n.lbl,x:n.x,y:n.y,cfg:n.cfg})), conns:ED.conns, tid:ED.tid }));
+    edStat('✓ Guardado en el navegador');
+  }
+
+  // ── EXPORT JSON (formato n8n) ──────────────────────────────────
+  function edExport() {
+    const nodes = ED.nodes.map((n,i) => ({ id:n.id, name:n.lbl, type:'n8n-nodes-base.'+n.type.replace('_',''), typeVersion:1, position:[n.x,n.y], parameters:{...n.cfg} }));
+    const conns = {};
+    ED.conns.forEach(c=>{
+      const fn=ED.nodes.find(x=>x.id===c.fId); if(!fn) return;
+      if(!conns[fn.lbl]) conns[fn.lbl]={main:[]};
+      while(conns[fn.lbl].main.length<=c.fo) conns[fn.lbl].main.push([]);
+      const tn=ED.nodes.find(x=>x.id===c.tId);
+      if(tn) conns[fn.lbl].main[c.fo].push({node:tn.lbl,type:'main',index:0});
+    });
+    const wf={name:'Autovoid — Workflow',nodes,connections:conns,active:false,settings:{},tags:[{name:'autovoid'}]};
+    const blob=new Blob([JSON.stringify(wf,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='autovoid-workflow.json'; document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(a.href);
+    edStat('JSON exportado — importar en n8n con File → Import');
+  }
+
+  // ── STATS ─────────────────────────────────────────────────────
+  function edUpdateStats() {
+    const nc=document.getElementById('edNodeCount'); const cc=document.getElementById('edConnCount');
+    if(nc) nc.textContent=ED.nodes.length+' nodo'+(ED.nodes.length!==1?'s':'');
+    if(cc) cc.textContent=ED.conns.length+' conexión'+(ED.conns.length!==1?'es':'');
+  }
+
+  // ── FILTER PALETTE ────────────────────────────────────────────
+  function edFilterPal(q) {
+    const lower=q.toLowerCase();
+    document.querySelectorAll('.ed-pal-node').forEach(el=>{
+      const nm=el.querySelector('.ed-pal-nm'); if(!nm) return;
+      el.style.display=(!q||nm.textContent.toLowerCase().includes(lower))?'':'none';
+    });
+    document.querySelectorAll('.ed-pal-cat').forEach(cat=>{
+      // Show category if any sibling nodes are visible
+      let next=cat.nextElementSibling; let any=false;
+      while(next && !next.classList.contains('ed-pal-cat')) { if(next.style.display!=='none') any=true; next=next.nextElementSibling; }
+      cat.style.display=(!q||any)?'':'none';
+    });
+  }
+
+  // ── CLOSE EDITOR ─────────────────────────────────────────────
+  function edClose() {
+    const firstLink=document.querySelector('.sb-link');
+    showPage('overview', firstLink);
+  }
+
+  // ── STATUS ────────────────────────────────────────────────────
+  function edStat(msg) {
+    const el=document.getElementById('edStatus'); if(!el) return;
+    el.textContent=msg; clearTimeout(el._t);
+    el._t=setTimeout(()=>{ el.textContent='Listo'; }, 3000);
+  }
+</script>
+</body>
+</html>

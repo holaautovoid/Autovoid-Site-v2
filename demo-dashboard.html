@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo — Dashboard Ejecutivo · Autovoid</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:#060606; --bg2:#0d0d0d; --bg3:#111111; --bg4:#161616;
+      --border:#1c1c1c; --border2:#282828;
+      --txt:#efefef; --txt2:#767676; --txt3:#3e3e3e; --white:#ffffff;
+      --green:#4ade80; --red:#f87171; --yellow:#fbbf24; --blue:#60a5fa;
+      --r:12px; --r2:8px;
+      --font:'Inter',system-ui,sans-serif;
+      --display:'Space Grotesk',system-ui,sans-serif;
+      --mono:'JetBrains Mono',monospace;
+    }
+    body { font-family:var(--font); background:var(--bg); color:var(--txt); min-height:100vh; display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+
+    .topbar {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 32px; border-bottom:1px solid var(--border);
+      background:var(--bg2); flex-shrink:0;
+    }
+    .topbar-brand { font-family:var(--display); font-size:17px; font-weight:700; }
+    .topbar-brand span { color:var(--green); }
+    .topbar-tag { font-family:var(--mono); font-size:10px; color:var(--txt3); letter-spacing:.12em; }
+    .topbar-right { display:flex; align-items:center; gap:14px; }
+    .topbar-clock { font-family:var(--mono); font-size:11px; color:var(--txt3); }
+    .topbar-badge { font-size:11px; background:rgba(74,222,128,.1); color:var(--green); border:1px solid rgba(74,222,128,.3); border-radius:20px; padding:4px 12px; font-family:var(--mono); }
+
+    /* DASHBOARD LAYOUT */
+    .dash-wrap { flex:1; padding:28px 32px; display:flex; flex-direction:column; gap:20px; overflow-y:auto; }
+
+    .dash-header { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    .dash-title-area h2 { font-family:var(--display); font-size:22px; font-weight:700; letter-spacing:-.02em; }
+    .dash-title-area p { font-size:12px; color:var(--txt3); font-family:var(--mono); margin-top:4px; }
+    .dash-actions { display:flex; gap:10px; align-items:center; }
+    .gen-btn {
+      padding:10px 20px; background:var(--white); color:var(--bg); border:none; border-radius:var(--r2);
+      font-size:12.5px; font-weight:700; cursor:pointer; font-family:var(--font); transition:opacity .2s;
+      display:flex; align-items:center; gap:6px;
+    }
+    .gen-btn:hover { opacity:.85; }
+    .refresh-btn {
+      padding:10px 16px; background:var(--bg3); border:1px solid var(--border2); border-radius:var(--r2);
+      font-size:12px; color:var(--txt2); cursor:pointer; font-family:var(--mono); transition:all .2s;
+    }
+    .refresh-btn:hover { border-color:var(--txt3); color:var(--txt); }
+
+    /* KPI GRID */
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+    @media(max-width:900px){ .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:500px){ .kpi-grid { grid-template-columns:1fr; } }
+
+    .kpi-card {
+      background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:22px 22px;
+      display:flex; flex-direction:column; gap:6px; transition:border-color .3s;
+    }
+    .kpi-card:hover { border-color:var(--border2); }
+    .kpi-label { font-size:10.5px; color:var(--txt3); font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+    .kpi-val { font-family:var(--display); font-size:30px; font-weight:700; letter-spacing:-.03em; }
+    .kpi-delta { font-size:11.5px; font-family:var(--mono); display:flex; align-items:center; gap:4px; }
+    .kpi-delta.up { color:var(--green); }
+    .kpi-delta.down { color:var(--red); }
+    .kpi-bar { height:3px; background:var(--border2); border-radius:2px; margin-top:8px; overflow:hidden; }
+    .kpi-bar-fill { height:100%; border-radius:2px; transition:width 1.4s cubic-bezier(.4,0,.2,1); width:0; }
+
+    /* BOTTOM GRID */
+    .bottom-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+    @media(max-width:900px){ .bottom-grid { grid-template-columns:1fr; } }
+
+    .card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:20px 22px; }
+    .card-title { font-size:11px; font-family:var(--mono); color:var(--txt3); letter-spacing:.1em; margin-bottom:16px; }
+
+    /* CHART */
+    .chart-area { display:flex; align-items:flex-end; gap:8px; height:100px; }
+    .bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; }
+    .bar-fill { width:100%; border-radius:3px 3px 0 0; transition:height 1s cubic-bezier(.4,0,.2,1); background:var(--white); opacity:.7; min-height:2px; }
+    .bar-fill.green { background:var(--green); opacity:.8; }
+    .bar-lbl { font-family:var(--mono); font-size:9px; color:var(--txt3); }
+
+    /* LEAD TABLE */
+    .lead-list { display:flex; flex-direction:column; gap:0; }
+    .lead-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:12px; }
+    .lead-row:last-child { border-bottom:none; }
+    .lead-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+    .lead-dot.hot { background:var(--green); }
+    .lead-dot.warm { background:var(--yellow); }
+    .lead-dot.cold { background:var(--txt3); }
+    .lead-name { flex:1; color:var(--txt); font-weight:500; }
+    .lead-score { font-family:var(--mono); font-size:10.5px; }
+    .lead-score.high { color:var(--green); }
+    .lead-score.med { color:var(--yellow); }
+    .lead-score.low { color:var(--txt3); }
+    .lead-source { font-size:10px; color:var(--txt3); }
+
+    /* ALERT FEED */
+    .alert-feed { display:flex; flex-direction:column; gap:8px; }
+    .alert-item { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:var(--r2); border:1px solid; font-size:11.5px; }
+    .alert-item.info { background:rgba(96,165,250,.06); border-color:rgba(96,165,250,.2); color:var(--blue); }
+    .alert-item.success { background:rgba(74,222,128,.06); border-color:rgba(74,222,128,.2); color:var(--green); }
+    .alert-item.warn { background:rgba(251,191,36,.06); border-color:rgba(251,191,36,.2); color:var(--yellow); }
+    .alert-icon { font-size:13px; flex-shrink:0; }
+    .alert-body { flex:1; }
+    .alert-time { font-family:var(--mono); font-size:9.5px; opacity:.6; margin-top:2px; }
+
+    /* SOURCES */
+    .source-list { display:flex; flex-direction:column; gap:10px; }
+    .source-row { display:flex; flex-direction:column; gap:4px; }
+    .source-header { display:flex; justify-content:space-between; font-size:11.5px; }
+    .source-name { color:var(--txt2); }
+    .source-pct { font-family:var(--mono); font-size:10.5px; color:var(--txt3); }
+    .source-bar { height:4px; background:var(--border2); border-radius:2px; overflow:hidden; }
+    .source-fill { height:100%; border-radius:2px; transition:width 1.6s cubic-bezier(.4,0,.2,1); width:0; }
+
+    /* REPORT MODAL */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:50; backdrop-filter:blur(4px); }
+    .modal-overlay.show { display:flex; }
+    .modal-box { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); padding:32px; max-width:400px; width:90%; text-align:center; }
+    .modal-icon { font-size:36px; margin-bottom:14px; }
+    .modal-title { font-family:var(--display); font-size:20px; font-weight:700; margin-bottom:8px; }
+    .modal-sub { font-size:13px; color:var(--txt2); margin-bottom:24px; line-height:1.7; }
+    .modal-progress { height:3px; background:var(--border2); border-radius:2px; overflow:hidden; margin-bottom:20px; }
+    .modal-bar { height:100%; background:var(--green); border-radius:2px; transition:width .1s linear; }
+    .modal-close-btn { padding:11px 28px; background:var(--white); color:var(--bg); border:none; border-radius:var(--r2); font-size:13px; font-weight:700; cursor:pointer; font-family:var(--font); }
+    .modal-sources-label { font-size:10px; color:var(--txt3); font-family:var(--mono); margin-bottom:8px; letter-spacing:.08em; }
+    .modal-sources { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:20px; }
+    .modal-chip { font-size:10px; padding:3px 10px; background:var(--bg4); border:1px solid var(--border2); border-radius:20px; color:var(--txt2); font-family:var(--mono); }
+  </style>
+  
+  <!-- Meta Pixel Code -->
+    <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '2797038870665156');
+    fbq('track', 'PageView');
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=2797038870665156&ev=PageView&noscript=1"
+    /></noscript>
+    <!-- End Meta Pixel Code -->
+  
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <div class="topbar-brand">Autovoid<span>.</span></div>
+    <div class="topbar-tag">SVC-05 · DASHBOARDS & REPORTES</div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-clock" id="clockEl">—</div>
+    <div class="topbar-badge">● EN VIVO</div>
+  </div>
+</div>
+
+<div class="dash-wrap">
+
+  <div class="dash-header">
+    <div class="dash-title-area">
+      <h2>Resumen Ejecutivo — Semana 12 · 2026</h2>
+      <p>Empresa Demo S.A. · Actualizado: <span id="lastUpdate">hace 0 minutos</span> · Fuentes: HubSpot · Stripe · Zendesk · n8n · Analytics</p>
+    </div>
+    <div class="dash-actions">
+      <button class="refresh-btn" onclick="refreshData()">↺ Actualizar</button>
+      <button class="gen-btn" onclick="generateReport()">📄 Generar reporte PDF</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Ingresos esta semana</div>
+      <div class="kpi-val" id="kpi1">$0</div>
+      <div class="kpi-delta up" id="kd1">↑ cargando...</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kb1" style="background:var(--green);"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Leads captados</div>
+      <div class="kpi-val" id="kpi2">0</div>
+      <div class="kpi-delta up" id="kd2">↑ cargando...</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kb2" style="background:var(--blue);"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tickets resueltos</div>
+      <div class="kpi-val" id="kpi3">0</div>
+      <div class="kpi-delta up" id="kd3">↑ cargando...</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kb3" style="background:var(--white);opacity:.5;"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Horas ahorradas por IA</div>
+      <div class="kpi-val" id="kpi4">0h</div>
+      <div class="kpi-delta up" id="kd4">↑ cargando...</div>
+      <div class="kpi-bar"><div class="kpi-bar-fill" id="kb4" style="background:var(--yellow);"></div></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-grid">
+
+    <!-- REVENUE CHART -->
+    <div class="card">
+      <div class="card-title">INGRESOS DIARIOS — SEMANA 12</div>
+      <div class="chart-area" id="revenueChart">
+        <div class="bar-col"><div class="bar-fill" id="bc0" style="height:0px;"></div><div class="bar-lbl">L</div></div>
+        <div class="bar-col"><div class="bar-fill" id="bc1" style="height:0px;"></div><div class="bar-lbl">M</div></div>
+        <div class="bar-col"><div class="bar-fill" id="bc2" style="height:0px;"></div><div class="bar-lbl">X</div></div>
+        <div class="bar-col"><div class="bar-fill" id="bc3" style="height:0px;"></div><div class="bar-lbl">J</div></div>
+        <div class="bar-col"><div class="bar-fill green" id="bc4" style="height:0px;"></div><div class="bar-lbl">V</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:10px;color:var(--txt3);font-family:var(--mono);">
+        <span>Pico: Viernes</span>
+        <span id="chartPeak">$0</span>
+      </div>
+    </div>
+
+    <!-- LEAD RANKING -->
+    <div class="card">
+      <div class="card-title">LEADS CALIFICADOS HOY</div>
+      <div class="lead-list" id="leadList">
+        <div style="color:var(--txt3);font-size:12px;font-family:var(--mono);">Cargando...</div>
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="card">
+      <div class="card-title">ALERTAS & EVENTOS AUTOMÁTICOS</div>
+      <div class="alert-feed" id="alertFeed">
+        <div style="color:var(--txt3);font-size:12px;font-family:var(--mono);">Cargando...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECOND ROW -->
+  <div class="bottom-grid">
+
+    <!-- CHANNEL SOURCES -->
+    <div class="card">
+      <div class="card-title">ORIGEN DE LEADS</div>
+      <div class="source-list" id="sourceList"></div>
+    </div>
+
+    <!-- AI SAVINGS -->
+    <div class="card">
+      <div class="card-title">AHORRO IA ESTA SEMANA</div>
+      <div style="display:flex;flex-direction:column;gap:10px;" id="savingsList"></div>
+    </div>
+
+    <!-- UPTIME -->
+    <div class="card">
+      <div class="card-title">ESTADO DE AUTOMATIZACIONES</div>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="uptimeList"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="reportIcon">⚙️</div>
+    <div class="modal-title" id="reportTitle">Generando reporte...</div>
+    <div class="modal-sub" id="reportSub">Consolidando datos desde todas las fuentes conectadas</div>
+    <div class="modal-progress"><div class="modal-bar" id="reportBar" style="width:0%"></div></div>
+    <div class="modal-sources-label">FUENTES CONSULTADAS</div>
+    <div class="modal-sources">
+      <span class="modal-chip">HubSpot CRM</span>
+      <span class="modal-chip">Stripe</span>
+      <span class="modal-chip">Zendesk</span>
+      <span class="modal-chip">Google Analytics</span>
+      <span class="modal-chip">n8n Logs</span>
+      <span class="modal-chip">Google Sheets</span>
+    </div>
+    <button class="modal-close-btn" id="reportCloseBtn" onclick="closeReport()" style="display:none;">✓ Reporte generado — Cerrar</button>
+  </div>
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockEl').textContent = now.toLocaleTimeString('es', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+  setInterval(updateClock, 1000); updateClock();
+
+  // Animate counter
+  function animateCount(el, target, prefix, suffix, duration) {
+    const start = Date.now();
+    const step = () => {
+      const p = Math.min((Date.now() - start) / duration, 1);
+      const ease = 1 - Math.pow(1-p, 3);
+      const val = Math.floor(ease * target);
+      el.textContent = prefix + val.toLocaleString('es') + suffix;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function loadDashboard() {
+    // KPIs
+    setTimeout(() => {
+      animateCount(document.getElementById('kpi1'), 48340, '$', '', 1400);
+      document.getElementById('kd1').textContent = '↑ +18.4% vs semana anterior';
+      document.getElementById('kb1').style.width = '78%';
+
+      animateCount(document.getElementById('kpi2'), 214, '', '', 1200);
+      document.getElementById('kd2').textContent = '↑ +34 vs semana anterior';
+      document.getElementById('kb2').style.width = '64%';
+
+      animateCount(document.getElementById('kpi3'), 341, '', '', 1300);
+      document.getElementById('kd3').textContent = '↑ 94.2% tasa de resolución';
+      document.getElementById('kb3').style.width = '94%';
+
+      animateCount(document.getElementById('kpi4'), 83, '', 'h', 1500);
+      document.getElementById('kd4').textContent = '↑ 0h manuales esta semana';
+      document.getElementById('kb4').style.width = '83%';
+    }, 300);
+
+    // Bar chart
+    const bars = [62, 74, 55, 81, 100];
+    const vals = [8200, 9800, 7300, 10700, 12340];
+    setTimeout(() => {
+      bars.forEach((h, i) => {
+        document.getElementById('bc' + i).style.height = h + 'px';
+      });
+      document.getElementById('chartPeak').textContent = '$12,340';
+    }, 500);
+
+    // Leads
+    const leads = [
+      { name: 'Acme Corp S.A.', score: 94, cat: 'hot', source: 'Formulario web' },
+      { name: 'Grupo Nexo', score: 87, cat: 'hot', source: 'LinkedIn Ad' },
+      { name: 'TechStart CR', score: 76, cat: 'warm', source: 'WhatsApp' },
+      { name: 'Distribuidora Sur', score: 68, cat: 'warm', source: 'Referido' },
+      { name: 'Consultores ABC', score: 41, cat: 'cold', source: 'Formulario web' },
+    ];
+    setTimeout(() => {
+      const el = document.getElementById('leadList');
+      el.innerHTML = leads.map(l => `
+        <div class="lead-row">
+          <div class="lead-dot ${l.cat}"></div>
+          <div class="lead-name">${l.name}</div>
+          <div class="lead-source">${l.source}</div>
+          <div class="lead-score ${l.score>80?'high':l.score>60?'med':'low'}">${l.score}/100</div>
+        </div>
+      `).join('');
+    }, 600);
+
+    // Alerts
+    const alerts = [
+      { type:'success', icon:'✓', text:'Lead "Acme Corp" calificado automáticamente (score 94)', time:'hace 3 min' },
+      { type:'info', icon:'📧', text:'Reporte semanal enviado a 3 ejecutivos', time:'hace 18 min' },
+      { type:'warn', icon:'⚠', text:'Latencia elevada en sync de inventario (98.2%)', time:'hace 42 min' },
+      { type:'success', icon:'✓', text:'214 leads registrados en CRM esta semana', time:'hace 1h' },
+      { type:'info', icon:'🤖', text:'Agente IA resolvió 83% de tickets sin humano', time:'hace 2h' },
+    ];
+    setTimeout(() => {
+      const el = document.getElementById('alertFeed');
+      el.innerHTML = alerts.map(a => `
+        <div class="alert-item ${a.type}">
+          <div class="alert-icon">${a.icon}</div>
+          <div class="alert-body">${a.text}<div class="alert-time">${a.time}</div></div>
+        </div>
+      `).join('');
+    }, 700);
+
+    // Sources
+    const sources = [
+      { name:'Formulario web', pct:38, color:'var(--green)' },
+      { name:'WhatsApp', pct:27, color:'var(--blue)' },
+      { name:'LinkedIn Ads', pct:19, color:'var(--yellow)' },
+      { name:'Referidos', pct:11, color:'var(--white)' },
+      { name:'Email', pct:5, color:'var(--txt3)' },
+    ];
+    setTimeout(() => {
+      const el = document.getElementById('sourceList');
+      el.innerHTML = sources.map(s => `
+        <div class="source-row">
+          <div class="source-header">
+            <span class="source-name">${s.name}</span>
+            <span class="source-pct">${s.pct}%</span>
+          </div>
+          <div class="source-bar"><div class="source-fill" style="background:${s.color};width:0%" data-w="${s.pct}%"></div></div>
+        </div>
+      `).join('');
+      setTimeout(() => {
+        document.querySelectorAll('.source-fill').forEach(el => { el.style.width = el.dataset.w; });
+      }, 100);
+    }, 800);
+
+    // Savings
+    const savings = [
+      { label:'Seguimiento de leads', hours:'24h', pct:95 },
+      { label:'Generación de reportes', hours:'18h', pct:100 },
+      { label:'Respuestas a clientes', hours:'31h', pct:83 },
+      { label:'Onboarding clientes', hours:'10h', pct:90 },
+    ];
+    setTimeout(() => {
+      const el = document.getElementById('savingsList');
+      el.innerHTML = savings.map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
+          <span style="font-size:12px;color:var(--txt2);">${s.label}</span>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--green);">${s.hours} ahorradas</span>
+        </div>
+      `).join('');
+    }, 900);
+
+    // Uptime
+    const uptimes = [
+      { name:'Lead → CRM → WhatsApp', uptime:'99.98%', status:'green' },
+      { name:'Agente IA atención cliente', uptime:'100%', status:'green' },
+      { name:'Facturación automática', uptime:'99.95%', status:'green' },
+      { name:'Sync inventario', uptime:'98.2%', status:'yellow' },
+      { name:'Reportes ejecutivos', uptime:'100%', status:'green' },
+    ];
+    setTimeout(() => {
+      const el = document.getElementById('uptimeList');
+      el.innerHTML = uptimes.map(u => `
+        <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);font-size:11.5px;">
+          <div style="width:7px;height:7px;border-radius:50%;background:var(--${u.status});flex-shrink:0;"></div>
+          <div style="flex:1;color:var(--txt2);">${u.name}</div>
+          <div style="font-family:var(--mono);font-size:10.5px;color:var(--${u.status==='green'?'green':'yellow'});">${u.uptime}</div>
+        </div>
+      `).join('');
+    }, 1000);
+
+    // Last update
+    document.getElementById('lastUpdate').textContent = 'hace 0 minutos';
+  }
+
+  let updateMin = 0;
+  function refreshData() {
+    updateMin = 0;
+    loadDashboard();
+  }
+
+  setInterval(() => {
+    updateMin++;
+    document.getElementById('lastUpdate').textContent = `hace ${updateMin} min${updateMin > 1 ? 'uto' : 'uto'}`;
+  }, 60000);
+
+  // Report generator — produces a real downloadable PDF
+  function generateReport() {
+    document.getElementById('reportModal').classList.add('show');
+    document.getElementById('reportIcon').textContent = '⚙️';
+    document.getElementById('reportTitle').textContent = 'Generando reporte...';
+    document.getElementById('reportSub').textContent = 'Consolidando datos desde todas las fuentes conectadas';
+    document.getElementById('reportCloseBtn').style.display = 'none';
+    document.getElementById('reportBar').style.width = '0%';
+
+    const steps = [
+      { pct: 15, msg: 'Conectando con HubSpot CRM...' },
+      { pct: 30, msg: 'Obteniendo datos de Stripe...' },
+      { pct: 48, msg: 'Procesando tickets de Zendesk...' },
+      { pct: 65, msg: 'Consultando Google Analytics...' },
+      { pct: 80, msg: 'Consolidando logs de n8n...' },
+      { pct: 92, msg: 'Generando PDF ejecutivo...' },
+      { pct: 100, msg: 'Listo — descargando...' },
+    ];
+
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= steps.length) {
+        clearInterval(interval);
+        buildAndDownloadPDF();
+        document.getElementById('reportIcon').textContent = '✅';
+        document.getElementById('reportTitle').textContent = '¡Reporte generado!';
+        document.getElementById('reportSub').textContent = 'El PDF fue descargado y enviado automáticamente a los 3 ejecutivos.';
+        document.getElementById('reportCloseBtn').style.display = 'inline-block';
+        return;
+      }
+      document.getElementById('reportBar').style.width = steps[i].pct + '%';
+      document.getElementById('reportSub').textContent = steps[i].msg;
+      i++;
+    }, 550);
+  }
+
+  function buildAndDownloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'pt', format:'a4' });
+    const W = doc.internal.pageSize.getWidth();
+    const now = new Date();
+    const dateStr = now.toLocaleDateString('es', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+    // ── Header ──────────────────────────────────────────
+    doc.setFillColor(6, 6, 6);
+    doc.rect(0, 0, W, 80, 'F');
+    doc.setTextColor(239, 239, 239);
+    doc.setFontSize(22);
+    doc.setFont('helvetica', 'bold');
+    doc.text('AUTOVOID', 40, 38);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(120, 120, 120);
+    doc.text('REPORTE EJECUTIVO AUTOMATIZADO', 40, 54);
+    doc.text(dateStr.toUpperCase(), 40, 67);
+    doc.setTextColor(74, 222, 128);
+    doc.setFontSize(8);
+    doc.text('EMPRESA DEMO S.A.  ·  SEMANA 12 · 2026', W - 40, 54, { align:'right' });
+    doc.text('GENERADO AUTOMÁTICAMENTE POR AUTOVOID', W - 40, 67, { align:'right' });
+
+    // ── Section: KPIs ───────────────────────────────────
+    let y = 108;
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(80, 80, 80);
+    doc.text('INDICADORES CLAVE DE DESEMPEÑO — SEMANA 12', 40, y);
+    doc.setDrawColor(30, 30, 30);
+    doc.setLineWidth(0.5);
+    doc.line(40, y + 6, W - 40, y + 6);
+    y += 22;
+
+    const kpis = [
+      { label:'Ingresos esta semana',       val:'$48,340',  delta:'+18.4% vs semana anterior', color:[74,222,128] },
+      { label:'Leads captados',             val:'214',      delta:'+34 vs semana anterior',    color:[96,165,250] },
+      { label:'Tickets resueltos',          val:'341',      delta:'94.2% tasa de resolución',  color:[239,239,239] },
+      { label:'Horas ahorradas por IA',     val:'83h',      delta:'0h manuales esta semana',   color:[251,191,36]  },
+    ];
+
+    const colW = (W - 80) / 2;
+    kpis.forEach((k, idx) => {
+      const cx = 40 + (idx % 2) * (colW + 10);
+      const cy = y + Math.floor(idx / 2) * 72;
+      doc.setFillColor(17, 17, 17);
+      doc.roundedRect(cx, cy, colW - 10, 60, 4, 4, 'F');
+      doc.setTextColor(80,80,80);
+      doc.setFontSize(7);
+      doc.text(k.label.toUpperCase(), cx + 12, cy + 14);
+      doc.setTextColor(...k.color);
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text(k.val, cx + 12, cy + 36);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(100,100,100);
+      doc.setFontSize(7.5);
+      doc.text('↑ ' + k.delta, cx + 12, cy + 50);
+    });
+    y += 160;
+
+    // ── Section: Lead ranking ────────────────────────────
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(80, 80, 80);
+    doc.text('LEADS CALIFICADOS HOY (TOP 5)', 40, y);
+    doc.line(40, y + 6, W - 40, y + 6);
+    y += 20;
+
+    const leads = [
+      ['Acme Corp S.A.',       '94/100', 'Formulario web',  'ALTA'],
+      ['Grupo Nexo',           '87/100', 'LinkedIn Ad',     'ALTA'],
+      ['TechStart CR',         '76/100', 'WhatsApp',        'MEDIA'],
+      ['Distribuidora Sur',    '68/100', 'Referido',        'MEDIA'],
+      ['Consultores ABC',      '41/100', 'Formulario web',  'BAJA'],
+    ];
+
+    doc.setFillColor(22,22,22);
+    doc.rect(40, y, W - 80, 16, 'F');
+    doc.setTextColor(80,80,80); doc.setFontSize(7);
+    ['EMPRESA', 'SCORE', 'FUENTE', 'PRIORIDAD'].forEach((h, ci) => {
+      doc.text(h, 52 + ci * ((W-80)/4), y + 10);
+    });
+    y += 16;
+
+    leads.forEach((row, ri) => {
+      doc.setFillColor(ri % 2 === 0 ? 13 : 17, ri % 2 === 0 ? 13 : 17, ri % 2 === 0 ? 13 : 17);
+      doc.rect(40, y, W - 80, 18, 'F');
+      doc.setTextColor(200, 200, 200); doc.setFontSize(8);
+      row.forEach((cell, ci) => {
+        if (ci === 3) {
+          const c = cell === 'ALTA' ? [74,222,128] : cell === 'MEDIA' ? [251,191,36] : [120,120,120];
+          doc.setTextColor(...c);
+        } else { doc.setTextColor(200,200,200); }
+        doc.text(cell, 52 + ci * ((W-80)/4), y + 12);
+      });
+      y += 18;
+    });
+    y += 20;
+
+    // ── Section: Automatizaciones ────────────────────────
+    doc.setFontSize(8);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(80, 80, 80);
+    doc.text('ESTADO DE AUTOMATIZACIONES', 40, y);
+    doc.line(40, y + 6, W - 40, y + 6);
+    y += 20;
+
+    const autos = [
+      ['Lead Capture → CRM → WhatsApp',  '99.98%', '2,341 ejecuciones hoy'],
+      ['Agente IA — Atención al cliente', '100%',   '847 conversaciones activas'],
+      ['Facturación automática',          '99.95%', 'Última: hace 4 minutos'],
+      ['Sync inventario Shopify ↔ ERP',   '98.2%',  'Latencia elevada — monitoreando'],
+      ['Reporte ejecutivo semanal',       '100%',   'Próximo: lunes 08:00 AM'],
+    ];
+
+    autos.forEach((a, ri) => {
+      const upOk = parseFloat(a[1]) >= 99;
+      doc.setFillColor(ri % 2 === 0 ? 13 : 17, ri % 2 === 0 ? 13 : 17, ri % 2 === 0 ? 13 : 17);
+      doc.rect(40, y, W - 80, 18, 'F');
+      doc.setTextColor(upOk ? 74 : 251, upOk ? 222 : 191, upOk ? 128 : 36);
+      doc.setFontSize(8);
+      doc.text('●', 52, y + 12);
+      doc.setTextColor(200,200,200);
+      doc.text(a[0], 64, y + 12);
+      doc.setTextColor(upOk ? 74 : 251, upOk ? 222 : 251, upOk ? 128 : 36);
+      doc.text(a[1], W - 180, y + 12);
+      doc.setTextColor(100,100,100);
+      doc.setFontSize(7);
+      doc.text(a[2], W - 140, y + 12);
+      y += 18;
+    });
+    y += 24;
+
+    // ── Footer ───────────────────────────────────────────
+    doc.setFillColor(11,11,11);
+    doc.rect(0, doc.internal.pageSize.getHeight() - 36, W, 36, 'F');
+    doc.setTextColor(60,60,60); doc.setFontSize(7);
+    doc.text('Generado automáticamente por Autovoid · autovoid.com · hola@autovoid.com', 40, doc.internal.pageSize.getHeight() - 18);
+    doc.setTextColor(74,222,128);
+    doc.text('CONFIDENCIAL — USO INTERNO', W - 40, doc.internal.pageSize.getHeight() - 18, { align:'right' });
+
+    doc.save('Autovoid_Reporte_Semana12_2026.pdf');
+  }
+
+  function closeReport() {
+    document.getElementById('reportModal').classList.remove('show');
+  }
+
+  window.addEventListener('DOMContentLoaded', loadDashboard);
+</script>
+</body>
+</html>

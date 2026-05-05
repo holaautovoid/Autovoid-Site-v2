@@ -1,0 +1,188 @@
+{
+  "name": "AV-SVC06 — Monitor de Salud y Alertas de Automatizaciones",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [{ "mode": "everyX", "value": 15, "unit": "minutes" }]
+        }
+      },
+      "name": "Cron cada 15 minutos",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "TU_ENDPOINT_WORKFLOW_1/health",
+        "method": "GET",
+        "timeout": 10000,
+        "continueOnFail": true
+      },
+      "name": "Health Check — Lead Capture",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 200]
+    },
+    {
+      "parameters": {
+        "url": "TU_ENDPOINT_WORKFLOW_2/health",
+        "method": "GET",
+        "timeout": 10000,
+        "continueOnFail": true
+      },
+      "name": "Health Check — Agente IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "TU_ENDPOINT_WORKFLOW_3/health",
+        "method": "GET",
+        "timeout": 10000,
+        "continueOnFail": true
+      },
+      "name": "Health Check — Facturación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 400]
+    },
+    {
+      "parameters": {
+        "url": "TU_ENDPOINT_WORKFLOW_4/health",
+        "method": "GET",
+        "timeout": 10000,
+        "continueOnFail": true
+      },
+      "name": "Health Check — Reporte Semanal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "const checks = items.map(item => ({ endpoint: item.json.url || 'desconocido', status: item.json.statusCode === 200 ? 'OK' : 'ERROR', statusCode: item.json.statusCode, error: item.json.error || null }));\nconst errores = checks.filter(c => c.status !== 'OK');\nconst hayError = errores.length > 0;\nconst hayErrorCritico = errores.length >= 2;\n\nreturn [{ json: { checks, errores, hay_error: hayError, hay_error_critico: hayErrorCritico, timestamp: new Date().toISOString(), total_checks: checks.length, checks_ok: checks.length - errores.length } }];"
+      },
+      "name": "Evaluar Estado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [700, 350]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [{ "value1": "={{ $json.hay_error }}", "value2": true }]
+        }
+      },
+      "name": "¿Algún Error?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [900, 350]
+    },
+    {
+      "parameters": {
+        "values": { "string": [
+          { "name": "alerta_texto", "value": "🚨 *ALERTA — Autovoid Monitor*\n\n*Timestamp:* {{ $json.timestamp }}\n*Checks fallidos:* {{ $json.errores.length }} / {{ $json.total_checks }}\n\n*Detalle de errores:*\n{{ $json.errores.map(e => '• ' + e.endpoint + ': ' + (e.statusCode || 'TIMEOUT')).join('\\n') }}\n\n_Revisa los flujos afectados en n8n inmediatamente._" }
+        ]}
+      },
+      "name": "Formatear Alerta",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [1100, 250]
+    },
+    {
+      "parameters": {
+        "channel": "TU_CANAL_OPS_SLACK",
+        "text": "={{ $json.alerta_texto }}"
+      },
+      "name": "Slack — Alert Canal Ops",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1300, 200]
+    },
+    {
+      "parameters": {
+        "fromEmail": "monitor@autovoid.com",
+        "toEmail": "TU_EMAIL_ADMIN",
+        "subject": "ALERTA: Fallo detectado en automatizaciones — Autovoid",
+        "emailType": "html",
+        "message": "<h2 style='color:red;'>Alerta de Sistema — Autovoid Monitor</h2><p>Se detectaron fallos en <strong>{{ $node['Evaluar Estado'].json.errores.length }}</strong> automatizaciones.</p><p>Timestamp: {{ $node['Evaluar Estado'].json.timestamp }}</p><p>Revisa el panel de n8n para más detalles.</p>"
+      },
+      "name": "Gmail — Alert Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1300, 320]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "TU_LOG_SHEET_ID",
+        "range": "Log!A:F",
+        "valueInputMode": "USER_ENTERED",
+        "values": { "values": [[
+          "={{ $node['Evaluar Estado'].json.timestamp }}",
+          "={{ $node['Evaluar Estado'].json.total_checks }}",
+          "={{ $node['Evaluar Estado'].json.checks_ok }}",
+          "={{ $node['Evaluar Estado'].json.errores.length }}",
+          "={{ $node['Evaluar Estado'].json.hay_error_critico ? 'CRÍTICO' : $node['Evaluar Estado'].json.hay_error ? 'WARNING' : 'OK' }}",
+          "={{ JSON.stringify($node['Evaluar Estado'].json.errores) }}"
+        ]]}
+      },
+      "name": "Google Sheets — Log Estado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [1100, 480]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [{ "value1": "={{ $node['Evaluar Estado'].json.hay_error_critico }}", "value2": true }]
+        }
+      },
+      "name": "¿Error Crítico?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1300, 480]
+    },
+    {
+      "parameters": {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/TU_ACCOUNT_SID/Messages.json",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "bodyParametersUi": {
+          "parameter": [
+            { "name": "To", "value": "whatsapp:+TU_NUMERO_ADMIN" },
+            { "name": "From", "value": "whatsapp:+TU_NUMERO_TWILIO" },
+            { "name": "Body", "value": "🚨 CRÍTICO — Autovoid Monitor: {{ $node['Evaluar Estado'].json.errores.length }} flujos fallidos. Revisa n8n URGENTE. {{ $node['Evaluar Estado'].json.timestamp }}" }
+          ]
+        }
+      },
+      "name": "WhatsApp Urgente Admin",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1500, 480]
+    }
+  ],
+  "connections": {
+    "Cron cada 15 minutos": { "main": [[
+      { "node": "Health Check — Lead Capture", "type": "main", "index": 0 },
+      { "node": "Health Check — Agente IA", "type": "main", "index": 0 },
+      { "node": "Health Check — Facturación", "type": "main", "index": 0 },
+      { "node": "Health Check — Reporte Semanal", "type": "main", "index": 0 }
+    ]]},
+    "Health Check — Lead Capture": { "main": [[{ "node": "Evaluar Estado", "type": "main", "index": 0 }]] },
+    "Health Check — Agente IA": { "main": [[{ "node": "Evaluar Estado", "type": "main", "index": 1 }]] },
+    "Health Check — Facturación": { "main": [[{ "node": "Evaluar Estado", "type": "main", "index": 2 }]] },
+    "Health Check — Reporte Semanal": { "main": [[{ "node": "Evaluar Estado", "type": "main", "index": 3 }]] },
+    "Evaluar Estado": { "main": [[{ "node": "¿Algún Error?", "type": "main", "index": 0 }]] },
+    "¿Algún Error?": { "main": [[{ "node": "Formatear Alerta", "type": "main", "index": 0 }], [{ "node": "Google Sheets — Log Estado", "type": "main", "index": 0 }]] },
+    "Formatear Alerta": { "main": [[{ "node": "Slack — Alert Canal Ops", "type": "main", "index": 0 }, { "node": "Gmail — Alert Email", "type": "main", "index": 0 }, { "node": "Google Sheets — Log Estado", "type": "main", "index": 0 }]] },
+    "Google Sheets — Log Estado": { "main": [[{ "node": "¿Error Crítico?", "type": "main", "index": 0 }]] },
+    "¿Error Crítico?": { "main": [[{ "node": "WhatsApp Urgente Admin", "type": "main", "index": 0 }], []] }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [{ "name": "autovoid" }, { "name": "monitor" }, { "name": "alertas" }, { "name": "salud" }]
+}

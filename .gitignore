@@ -1,0 +1,27 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs y temporales
+*.log
+*.tmp
+.cache/
+
+# Variables de entorno (por si en el futuro agregas secretos)
+.env
+.env.local
+.env.*.local
+
+# Vercel local
+.vercel
+
+# Node (por si agregas build tools en el futuro)
+node_modules/

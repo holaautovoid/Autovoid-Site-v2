@@ -1,0 +1,137 @@
+{
+  "name": "AV-SVC03 — Agente IA para Atención al Cliente",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "autovoid-agente", "responseMode": "lastNode" },
+      "name": "Webhook Mensaje Entrante",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": { "string": [
+          { "name": "session_id", "value": "={{ $json.body.session_id || 'sess_' + Date.now() }}" },
+          { "name": "canal", "value": "={{ $json.body.canal || 'web' }}" },
+          { "name": "mensaje", "value": "={{ $json.body.mensaje }}" },
+          { "name": "usuario", "value": "={{ $json.body.usuario || 'Visitante' }}" }
+        ]}
+      },
+      "name": "Set Sesión y Canal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "sheetId": "TU_HISTORIAL_SHEET_ID",
+        "range": "Historial!A:D",
+        "filtersUI": {
+          "values": [{ "lookupColumn": "A", "lookupValue": "={{ $json.session_id }}" }]
+        }
+      },
+      "name": "Cargar Historial",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "url": "TU_BASE_CONOCIMIENTO_API_URL",
+        "method": "POST",
+        "jsonParameters": true,
+        "bodyParametersJson": "={ \"query\": \"{{ $node['Set Sesión y Canal'].json.mensaje }}\", \"top_k\": 3 }"
+      },
+      "name": "Buscar Base de Conocimiento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Eres el asistente virtual de Autovoid. Responde en español, tono profesional y amigable. Usa el contexto de la base de conocimiento para dar respuestas precisas. Si no puedes resolver la consulta con certeza, ofrece escalar con un humano. Máximo 150 palabras por respuesta.\n\nBase de conocimiento relevante:\n{{ $json.results }}"
+            },
+            {
+              "role": "user",
+              "content": "Historial anterior:\n{{ $node['Cargar Historial'].json }}\n\nMensaje actual: {{ $node['Set Sesión y Canal'].json.mensaje }}"
+            }
+          ]
+        }
+      },
+      "name": "OpenAI Generar Respuesta",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.message.content }}", "operation": "contains", "value2": "escalar" }
+          ]
+        }
+      },
+      "name": "¿Necesita Humano?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"response\": \"{{ $node['OpenAI Generar Respuesta'].json.message.content }}\", \"session_id\": \"{{ $node['Set Sesión y Canal'].json.session_id }}\" }"
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1450, 220]
+    },
+    {
+      "parameters": {
+        "channel": "TU_CANAL_SOPORTE_SLACK",
+        "text": "🚨 *Escalado a humano*\n*Sesión:* {{ $node['Set Sesión y Canal'].json.session_id }}\n*Canal:* {{ $node['Set Sesión y Canal'].json.canal }}\n*Usuario:* {{ $node['Set Sesión y Canal'].json.usuario }}\n*Último mensaje:* {{ $node['Set Sesión y Canal'].json.mensaje }}\n\n_El agente IA detectó que se requiere atención humana._"
+      },
+      "name": "Alerta Slack Escalado",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1450, 400]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "TU_HISTORIAL_SHEET_ID",
+        "range": "Historial!A:D",
+        "valueInputMode": "USER_ENTERED",
+        "values": { "values": [[
+          "={{ $node['Set Sesión y Canal'].json.session_id }}",
+          "={{ $node['Set Sesión y Canal'].json.mensaje }}",
+          "={{ $node['OpenAI Generar Respuesta'].json.message.content }}",
+          "={{ new Date().toISOString() }}"
+        ]]}
+      },
+      "name": "Guardar Conversación",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [1650, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Mensaje Entrante": { "main": [[{ "node": "Set Sesión y Canal", "type": "main", "index": 0 }]] },
+    "Set Sesión y Canal": { "main": [[{ "node": "Cargar Historial", "type": "main", "index": 0 }]] },
+    "Cargar Historial": { "main": [[{ "node": "Buscar Base de Conocimiento", "type": "main", "index": 0 }]] },
+    "Buscar Base de Conocimiento": { "main": [[{ "node": "OpenAI Generar Respuesta", "type": "main", "index": 0 }]] },
+    "OpenAI Generar Respuesta": { "main": [[{ "node": "¿Necesita Humano?", "type": "main", "index": 0 }]] },
+    "¿Necesita Humano?": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }], [{ "node": "Alerta Slack Escalado", "type": "main", "index": 0 }]] },
+    "Alerta Slack Escalado": { "main": [[{ "node": "Guardar Conversación", "type": "main", "index": 0 }]] },
+    "Respond to Webhook": { "main": [[{ "node": "Guardar Conversación", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [{ "name": "autovoid" }, { "name": "agente-ia" }, { "name": "atencion-cliente" }]
+}

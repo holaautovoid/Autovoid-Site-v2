@@ -1,0 +1,92 @@
+{
+  "name": "AV-SVC01 — Diagnóstico Inteligente de Procesos",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "autovoid-diagnostico", "responseMode": "onReceived" },
+      "name": "Webhook Formulario",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "values": { "string": [
+          { "name": "nombre", "value": "={{ $json.body.nombre }}" },
+          { "name": "empresa", "value": "={{ $json.body.empresa }}" },
+          { "name": "email", "value": "={{ $json.body.email }}" },
+          { "name": "area_problema", "value": "={{ $json.body.area }}" }
+        ]}
+      },
+      "name": "Extraer Datos",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "TU_GOOGLE_SHEET_ID",
+        "range": "Leads!A:F",
+        "valueInputMode": "USER_ENTERED",
+        "values": { "values": [[
+          "={{ $json.nombre }}", "={{ $json.empresa }}", "={{ $json.email }}",
+          "={{ $json.area_problema }}", "={{ new Date().toISOString() }}", "Nuevo"
+        ]]}
+      },
+      "name": "Registrar en Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "values": [{
+            "role": "system",
+            "content": "Eres un consultor de automatización de Autovoid. Analiza el área de problema descrita por el cliente y genera un diagnóstico preliminar con 3 procesos candidatos a automatización, estimado de ROI y próximos pasos. Responde en español, tono profesional pero directo. Máximo 300 palabras."
+          }, {
+            "role": "user",
+            "content": "Empresa: {{ $json.empresa }}. Área de problema: {{ $json.area_problema }}. Genera el diagnóstico preliminar."
+          }]
+        }
+      },
+      "name": "Generar Diagnóstico IA",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hola@autovoid.com",
+        "toEmail": "={{ $node['Extraer Datos'].json.email }}",
+        "subject": "Tu diagnóstico preliminar — Autovoid",
+        "emailType": "html",
+        "message": "<h2>Hola {{ $node['Extraer Datos'].json.nombre }},</h2><p>Analizamos tu consulta sobre <strong>{{ $node['Extraer Datos'].json.empresa }}</strong>.</p><h3>Diagnóstico Preliminar:</h3><p>{{ $json.message.content }}</p><p>Nuestro equipo te contactará en menos de 24h para agendar la auditoría completa gratuita.</p><p>— Equipo Autovoid</p>"
+      },
+      "name": "Enviar Diagnóstico por Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "channel": "TU_CANAL_SLACK",
+        "text": "🔔 *Nuevo lead — Diagnóstico*\n*Empresa:* {{ $node['Extraer Datos'].json.empresa }}\n*Contacto:* {{ $node['Extraer Datos'].json.nombre }} ({{ $node['Extraer Datos'].json.email }})\n*Área:* {{ $node['Extraer Datos'].json.area_problema }}\n_Diagnóstico preliminar enviado por email._"
+      },
+      "name": "Notificar Equipo Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1050, 480]
+    }
+  ],
+  "connections": {
+    "Webhook Formulario": { "main": [[{ "node": "Extraer Datos", "type": "main", "index": 0 }]] },
+    "Extraer Datos": { "main": [[{ "node": "Registrar en Sheets", "type": "main", "index": 0 }]] },
+    "Registrar en Sheets": { "main": [[{ "node": "Generar Diagnóstico IA", "type": "main", "index": 0 }]] },
+    "Generar Diagnóstico IA": { "main": [[{ "node": "Enviar Diagnóstico por Email", "type": "main", "index": 0 }, { "node": "Notificar Equipo Slack", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [{ "name": "autovoid" }, { "name": "leads" }, { "name": "diagnostico" }]
+}

@@ -1,0 +1,108 @@
+{
+  "name": "AV-SVC02 — Lead Capture → CRM → WhatsApp → Email",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "autovoid-lead", "responseMode": "onReceived" },
+      "name": "Webhook Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{ $json.body.email }}", "operation": "isNotEmpty" },
+            { "value1": "={{ $json.body.nombre }}", "operation": "isNotEmpty" }
+          ]
+        }
+      },
+      "name": "Validar Campos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "jsonParameters": true,
+        "bodyParametersJson": "={ \"properties\": { \"firstname\": \"{{ $json.body.nombre }}\", \"email\": \"{{ $json.body.email }}\", \"company\": \"{{ $json.body.empresa }}\", \"phone\": \"{{ $json.body.telefono }}\", \"hs_lead_status\": \"NEW\" } }"
+      },
+      "name": "Crear Contacto HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [650, 220]
+    },
+    {
+      "parameters": {
+        "url": "https://api.twilio.com/2010-04-01/Accounts/TU_ACCOUNT_SID/Messages.json",
+        "method": "POST",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "bodyParametersUi": {
+          "parameter": [
+            { "name": "To", "value": "whatsapp:+506{{ $json.body.telefono }}" },
+            { "name": "From", "value": "whatsapp:+TU_NUMERO_TWILIO" },
+            { "name": "Body", "value": "Hola {{ $json.body.nombre }}! 👋 Gracias por contactar a Autovoid. En menos de 24h un especialista te escribirá personalmente para analizar cómo podemos automatizar tu operación. — Equipo Autovoid" }
+          ]
+        }
+      },
+      "name": "WhatsApp Bienvenida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [850, 220]
+    },
+    {
+      "parameters": {
+        "fromEmail": "hola@autovoid.com",
+        "toEmail": "={{ $json.body.email }}",
+        "subject": "Recibimos tu mensaje — Autovoid",
+        "emailType": "html",
+        "message": "<h2>Hola {{ $json.body.nombre }},</h2><p>Recibimos tu consulta y estamos analizando cómo podemos ayudarte a automatizar los procesos de <strong>{{ $json.body.empresa }}</strong>.</p><p>Un especialista de Autovoid te contactará en las próximas horas. Mientras tanto, puedes ver nuestros servicios en <a href='https://autovoid.com'>autovoid.com</a>.</p><p>— Equipo Autovoid</p>"
+      },
+      "name": "Email Personalizado",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1050, 220]
+    },
+    {
+      "parameters": {
+        "channel": "TU_CANAL_VENTAS_SLACK",
+        "text": "🎯 *Nuevo lead captado*\n*Nombre:* {{ $json.body.nombre }}\n*Empresa:* {{ $json.body.empresa }}\n*Email:* {{ $json.body.email }}\n*Teléfono:* {{ $json.body.telefono }}\n*Mensaje:* {{ $json.body.mensaje }}\n\n_Registrado en HubSpot. WhatsApp y email de bienvenida enviados._"
+      },
+      "name": "Notificar Vendedor Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1250, 220]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "sheetId": "TU_GOOGLE_SHEET_ID",
+        "range": "Leads!A:G",
+        "valueInputMode": "USER_ENTERED",
+        "values": { "values": [[
+          "={{ $json.body.nombre }}", "={{ $json.body.empresa }}", "={{ $json.body.email }}",
+          "={{ $json.body.telefono }}", "={{ $json.body.mensaje }}", "={{ new Date().toISOString() }}", "Nuevo"
+        ]]}
+      },
+      "name": "Registro Backup Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [1250, 380]
+    }
+  ],
+  "connections": {
+    "Webhook Lead": { "main": [[{ "node": "Validar Campos", "type": "main", "index": 0 }]] },
+    "Validar Campos": { "main": [[{ "node": "Crear Contacto HubSpot", "type": "main", "index": 0 }], []] },
+    "Crear Contacto HubSpot": { "main": [[{ "node": "WhatsApp Bienvenida", "type": "main", "index": 0 }]] },
+    "WhatsApp Bienvenida": { "main": [[{ "node": "Email Personalizado", "type": "main", "index": 0 }]] },
+    "Email Personalizado": { "main": [[{ "node": "Notificar Vendedor Slack", "type": "main", "index": 0 }, { "node": "Registro Backup Sheets", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [{ "name": "autovoid" }, { "name": "leads" }, { "name": "crm" }, { "name": "whatsapp" }]
+}

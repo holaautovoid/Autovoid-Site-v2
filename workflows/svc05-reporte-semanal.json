@@ -1,0 +1,112 @@
+{
+  "name": "AV-SVC05 — Reporte Ejecutivo Automático Semanal",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [{ "mode": "everyWeek", "weekday": 1, "hour": 7, "minute": 50 }]
+        }
+      },
+      "name": "Cron Lunes 7:50am",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.hubapi.com/crm/v3/objects/deals?limit=100&properties=dealname,amount,createdate,closedate,dealstage",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "HubSpot — Leads Semana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 200]
+    },
+    {
+      "parameters": {
+        "url": "https://api.stripe.com/v1/balance/history?limit=100&created[gte]={{ Math.floor(Date.now()/1000) - 604800 }}",
+        "method": "GET",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "name": "Stripe — Ingresos Semana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [450, 340]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "sheetId": "TU_METRICAS_OPS_SHEET_ID",
+        "range": "Ops!A:F"
+      },
+      "name": "Google Sheets — Métricas Ops",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [450, 480]
+    },
+    {
+      "parameters": {
+        "jsCode": "const hubspotData = items[0].json;\nconst stripeData = items[1].json;\nconst opsData = items[2].json;\n\nconst totalIngresos = (stripeData.data || []).reduce((acc, t) => acc + (t.amount || 0), 0) / 100;\nconst totalLeads = (hubspotData.results || []).length;\nconst leadsGanados = (hubspotData.results || []).filter(d => d.properties.dealstage === 'closedwon').length;\nconst tasaCierre = totalLeads > 0 ? ((leadsGanados / totalLeads) * 100).toFixed(1) : 0;\n\nconst ahora = new Date();\nconst semana = Math.ceil((ahora - new Date(ahora.getFullYear(), 0, 1)) / (7 * 24 * 3600 * 1000));\n\nreturn [{ json: {\n  semana: semana,\n  año: ahora.getFullYear(),\n  total_ingresos: totalIngresos,\n  total_leads: totalLeads,\n  leads_ganados: leadsGanados,\n  tasa_cierre: tasaCierre,\n  fecha_generacion: ahora.toISOString()\n}}];"
+      },
+      "name": "Code — Calcular KPIs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [700, 340]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "values": [{
+            "role": "system",
+            "content": "Eres el asistente de reportes de Autovoid. Genera un resumen ejecutivo semanal profesional en español. El reporte debe ser conciso, destacar los números más importantes, identificar variaciones significativas y terminar con 2-3 recomendaciones accionables. Formato: párrafo inicial, sección de métricas, sección de insights, recomendaciones."
+          }, {
+            "role": "user",
+            "content": "Genera el resumen ejecutivo de la Semana {{ $json.semana }} / {{ $json.año }}:\n\n- Ingresos totales: ${{ $json.total_ingresos.toLocaleString() }}\n- Leads captados: {{ $json.total_leads }}\n- Deals ganados: {{ $json.leads_ganados }}\n- Tasa de cierre: {{ $json.tasa_cierre }}%\n\nFecha de generación: {{ $json.fecha_generacion }}"
+          }]
+        }
+      },
+      "name": "OpenAI — Redactar Resumen",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [950, 340]
+    },
+    {
+      "parameters": {
+        "fromEmail": "reportes@autovoid.com",
+        "toEmail": "TU_EMAIL_GERENCIA",
+        "subject": "Reporte Ejecutivo — Semana {{ $node['Code — Calcular KPIs'].json.semana }} · {{ $node['Code — Calcular KPIs'].json.año }}",
+        "emailType": "html",
+        "message": "<h1 style='font-family:sans-serif;color:#0d0d0d;'>Reporte Ejecutivo Semanal</h1><p style='color:#555;font-size:12px;'>Semana {{ $node['Code — Calcular KPIs'].json.semana }} · {{ $node['Code — Calcular KPIs'].json.año }} · Generado automáticamente por Autovoid</p><hr/><div style='background:#f8f8f8;padding:20px;border-radius:8px;margin:20px 0;'><h2 style='font-family:sans-serif;margin-top:0;'>Resumen IA</h2><p style='line-height:1.7;'>{{ $json.message.content }}</p></div><table style='width:100%;border-collapse:collapse;'><tr style='background:#0d0d0d;color:#fff;'><th style='padding:10px;text-align:left;'>Métrica</th><th style='padding:10px;text-align:right;'>Valor</th></tr><tr><td style='padding:10px;border-bottom:1px solid #eee;'>Ingresos</td><td style='padding:10px;border-bottom:1px solid #eee;text-align:right;font-weight:bold;'>${{ $node['Code — Calcular KPIs'].json.total_ingresos.toLocaleString() }}</td></tr><tr><td style='padding:10px;border-bottom:1px solid #eee;'>Leads</td><td style='padding:10px;border-bottom:1px solid #eee;text-align:right;'>{{ $node['Code — Calcular KPIs'].json.total_leads }}</td></tr><tr><td style='padding:10px;'>Tasa de cierre</td><td style='padding:10px;text-align:right;color:green;font-weight:bold;'>{{ $node['Code — Calcular KPIs'].json.tasa_cierre }}%</td></tr></table><p style='font-size:11px;color:#999;margin-top:20px;'>Autovoid — Sistema de reportes automáticos</p>"
+      },
+      "name": "Gmail — Enviar Reporte",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [1200, 300]
+    },
+    {
+      "parameters": {
+        "channel": "TU_CANAL_GERENCIA_SLACK",
+        "text": "📊 *Reporte Ejecutivo — Semana {{ $node['Code — Calcular KPIs'].json.semana }}*\n\n💰 Ingresos: *${{ $node['Code — Calcular KPIs'].json.total_ingresos.toLocaleString() }}*\n🎯 Leads: *{{ $node['Code — Calcular KPIs'].json.total_leads }}*\n✅ Ganados: *{{ $node['Code — Calcular KPIs'].json.leads_ganados }}* ({{ $node['Code — Calcular KPIs'].json.tasa_cierre }}% cierre)\n\n_Reporte completo enviado por email. Generado automáticamente por Autovoid._"
+      },
+      "name": "Slack — Resumen Canal Gerencia",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2,
+      "position": [1200, 440]
+    }
+  ],
+  "connections": {
+    "Cron Lunes 7:50am": { "main": [[{ "node": "HubSpot — Leads Semana", "type": "main", "index": 0 }, { "node": "Stripe — Ingresos Semana", "type": "main", "index": 0 }, { "node": "Google Sheets — Métricas Ops", "type": "main", "index": 0 }]] },
+    "HubSpot — Leads Semana": { "main": [[{ "node": "Code — Calcular KPIs", "type": "main", "index": 0 }]] },
+    "Stripe — Ingresos Semana": { "main": [[{ "node": "Code — Calcular KPIs", "type": "main", "index": 1 }]] },
+    "Google Sheets — Métricas Ops": { "main": [[{ "node": "Code — Calcular KPIs", "type": "main", "index": 2 }]] },
+    "Code — Calcular KPIs": { "main": [[{ "node": "OpenAI — Redactar Resumen", "type": "main", "index": 0 }]] },
+    "OpenAI — Redactar Resumen": { "main": [[{ "node": "Gmail — Enviar Reporte", "type": "main", "index": 0 }, { "node": "Slack — Resumen Canal Gerencia", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [{ "name": "autovoid" }, { "name": "reportes" }, { "name": "dashboard" }, { "name": "automatico" }]
+}
