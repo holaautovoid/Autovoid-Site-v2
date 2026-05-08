@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Política de Privacidad — Autovoid Ads Manager</title>
+  <meta name="description" content="Política de Privacidad de Autovoid Ads Manager: qué datos recopilamos al gestionar tus campañas de Meta Ads, cómo los usamos, cómo los protegemos y tus derechos." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://autovoid.tech/privacy" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ====================================================
+       RESET & VARIABLES (mirror del sitio principal)
+    ==================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #060606;
+      --bg2:       #0d0d0d;
+      --bg3:       #111111;
+      --bg4:       #161616;
+      --border:    #1c1c1c;
+      --border2:   #282828;
+      --txt:       #efefef;
+      --txt2:      #767676;
+      --txt3:      #3e3e3e;
+      --white:     #ffffff;
+      --dim:       rgba(255,255,255,0.055);
+      --glow:      rgba(255,255,255,0.07);
+      --green:     #4ade80;
+      --r:         12px;
+      --r2:        8px;
+      --ease:      cubic-bezier(0.4, 0, 0.2, 1);
+      --t:         0.22s;
+      --font:      'Inter', system-ui, sans-serif;
+      --display:   'Space Grotesk', system-ui, sans-serif;
+      --mono:      'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1,h2,h3,h4 {
+      font-family: var(--display);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    a { color: var(--txt); }
+
+    .container { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+
+    /* ====================================================
+       NAV
+    ==================================================== */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 1000;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      background: rgba(6,6,6,.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      color: var(--txt);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--txt3); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--txt2);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .nav-links a:hover { color: var(--txt); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--r2);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all var(--t) var(--ease);
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--white); color: var(--bg); }
+    .btn-primary:hover { background: #ddd; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,255,255,.1); }
+    .btn-outline { background: transparent; color: var(--txt); border: 1px solid var(--border2); }
+    .btn-outline:hover { border-color: var(--txt2); background: var(--dim); }
+
+    /* ====================================================
+       HERO LEGAL
+    ==================================================== */
+    .legal-hero {
+      padding: 150px 0 60px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255,255,255,0.025), transparent 70%),
+        var(--bg);
+    }
+    .legal-eyebrow {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .legal-eyebrow::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1px;
+      background: var(--txt3);
+    }
+    .legal-hero h1 {
+      font-size: clamp(36px, 5vw, 56px);
+      margin-bottom: 18px;
+    }
+    .legal-hero .lead {
+      font-size: 15px;
+      color: var(--txt2);
+      max-width: 640px;
+      line-height: 1.7;
+    }
+    .legal-meta {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .legal-meta .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--txt2);
+      padding: 6px 12px;
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      background: var(--bg2);
+    }
+    .legal-meta .pill strong { color: var(--txt); font-weight: 600; }
+
+    /* ====================================================
+       LEGAL CONTENT
+    ==================================================== */
+    .legal-body { padding: 70px 0 100px; }
+
+    .toc {
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: var(--r);
+      padding: 22px 26px;
+      margin-bottom: 50px;
+    }
+    .toc-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      margin-bottom: 14px;
+    }
+    .toc ol {
+      list-style: none;
+      counter-reset: toc;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 28px;
+    }
+    .toc ol li {
+      counter-increment: toc;
+      font-size: 13px;
+    }
+    .toc ol li::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt3);
+      margin-right: 10px;
+    }
+    .toc a {
+      color: var(--txt2);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .toc a:hover { color: var(--txt); }
+
+    .legal-section { margin-bottom: 44px; scroll-margin-top: 90px; }
+    .legal-section h2 {
+      font-size: 22px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .legal-section h3 {
+      font-size: 15px;
+      font-family: var(--font);
+      font-weight: 600;
+      letter-spacing: 0;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      color: var(--txt);
+    }
+    .legal-section p,
+    .legal-section li {
+      font-size: 14px;
+      color: var(--txt2);
+      line-height: 1.75;
+    }
+    .legal-section p { margin-bottom: 14px; }
+    .legal-section ul,
+    .legal-section ol {
+      margin: 8px 0 16px 22px;
+    }
+    .legal-section li { margin-bottom: 6px; }
+    .legal-section li::marker { color: var(--txt3); }
+    .legal-section strong { color: var(--txt); font-weight: 600; }
+    .legal-section a {
+      color: var(--txt);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border2);
+      transition: text-decoration-color var(--t);
+    }
+    .legal-section a:hover { text-decoration-color: var(--txt2); }
+
+    .callout {
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      border-radius: var(--r);
+      padding: 22px 26px;
+      margin: 22px 0;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout .label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .contact-block {
+      margin-top: 30px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: var(--r);
+      padding: 28px 30px;
+    }
+    .contact-block h3 {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--txt);
+    }
+    .contact-block p { margin-bottom: 8px; }
+    .contact-block a { color: var(--txt); }
+
+    /* ====================================================
+       FOOTER
+    ==================================================== */
+    footer { border-top: 1px solid var(--border); padding: 56px 0 40px; }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .footer-brand { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -.04em; color: var(--txt); text-decoration: none; }
+    .footer-tag { font-size: 13px; color: var(--txt2); max-width: 380px; margin-top: 8px; }
+    .footer-bottom {
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-copy { font-size: 12px; color: var(--txt3); }
+    .footer-legal { display: flex; gap: 22px; }
+    .footer-legal a { font-size: 12px; color: var(--txt3); text-decoration: none; transition: color var(--t); }
+    .footer-legal a:hover { color: var(--txt2); }
+    .footer-legal a.active { color: var(--txt); }
+
+    /* ====================================================
+       RESPONSIVE
+    ==================================================== */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .legal-hero { padding: 120px 0 50px; }
+      .toc ol { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAV
+============================================================ -->
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Autovoid<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="/#services">Servicios</a></li>
+      <li><a href="/#how">Proceso</a></li>
+      <li><a href="/#cases">Casos de uso</a></li>
+      <li><a href="/#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/#cta" class="btn btn-outline">Volver al sitio</a>
+      <a href="/#cta" class="btn btn-primary">Diagnóstico gratuito →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section class="legal-hero">
+  <div class="container">
+    <div class="legal-eyebrow">Documento legal · Privacidad</div>
+    <h1>Política de Privacidad</h1>
+    <p class="lead">
+      Esta política describe cómo Autovoid recopila, utiliza, almacena y protege la información cuando
+      utilizás <strong>Autovoid Ads Manager</strong>, nuestra aplicación para la gestión y optimización
+      de campañas publicitarias a través de la API de Meta Ads (Facebook e Instagram).
+    </p>
+    <div class="legal-meta">
+      <span class="pill"><strong>Vigencia:</strong> 7 de mayo de 2026</span>
+      <span class="pill"><strong>Última actualización:</strong> 7 de mayo de 2026</span>
+      <span class="pill"><strong>Versión:</strong> 1.0</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTENIDO
+============================================================ -->
+<section class="legal-body">
+  <div class="container">
+
+    <!-- Tabla de contenidos -->
+    <div class="toc">
+      <div class="toc-title">Contenido</div>
+      <ol>
+        <li><a href="#intro">Introducción</a></li>
+        <li><a href="#datos">Datos que recopilamos</a></li>
+        <li><a href="#uso">Cómo usamos tus datos</a></li>
+        <li><a href="#meta">Conexión con Meta Ads API</a></li>
+        <li><a href="#terceros">No vendemos tus datos</a></li>
+        <li><a href="#almacenamiento">Almacenamiento y seguridad</a></li>
+        <li><a href="#retencion">Retención de datos</a></li>
+        <li><a href="#derechos">Tus derechos</a></li>
+        <li><a href="#cookies">Cookies y rastreo</a></li>
+        <li><a href="#menores">Menores de edad</a></li>
+        <li><a href="#cambios">Cambios a esta política</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ol>
+    </div>
+
+    <!-- 1 -->
+    <article class="legal-section" id="intro">
+      <h2>1. Introducción</h2>
+      <p>
+        En <strong>Autovoid</strong> tomamos la privacidad de nuestros clientes con seriedad. Autovoid Ads
+        Manager es una herramienta diseñada para ayudar a empresas y agencias a gestionar, monitorear
+        y optimizar campañas publicitarias en Meta (Facebook e Instagram) mediante la API oficial de
+        Meta Marketing.
+      </p>
+      <p>
+        Al utilizar la aplicación, aceptás las prácticas descritas en esta Política de Privacidad. Si no
+        estás de acuerdo con alguno de los puntos, te pedimos que no utilices el servicio.
+      </p>
+    </article>
+
+    <!-- 2 -->
+    <article class="legal-section" id="datos">
+      <h2>2. Datos que recopilamos</h2>
+      <p>Para prestar el servicio recopilamos únicamente los datos necesarios para operar las campañas:</p>
+
+      <h3>2.1 Credenciales de acceso a Meta Ads</h3>
+      <ul>
+        <li><strong>Tokens de acceso (access tokens)</strong> emitidos por Meta vía OAuth 2.0.</li>
+        <li>Identificadores de cuenta publicitaria (<em>ad account ID</em>), Business Manager ID y Page ID asociados.</li>
+        <li>Permisos (<em>scopes</em>) autorizados por vos al momento de conectar la cuenta.</li>
+      </ul>
+
+      <h3>2.2 Datos de campañas publicitarias</h3>
+      <ul>
+        <li>Estructura de campañas, conjuntos de anuncios y creativos.</li>
+        <li>Segmentaciones, presupuestos, pujas y calendarios de publicación.</li>
+        <li>Textos, imágenes y videos asociados a los anuncios.</li>
+      </ul>
+
+      <h3>2.3 Métricas de rendimiento</h3>
+      <ul>
+        <li>Impresiones, clics, alcance, frecuencia, CTR, CPC, CPM, ROAS, conversiones y eventos.</li>
+        <li>Datos demográficos agregados (no personales) que devuelve la API.</li>
+        <li>Histórico de rendimiento para fines de optimización y reporte.</li>
+      </ul>
+
+      <h3>2.4 Datos de cuenta del cliente</h3>
+      <ul>
+        <li>Nombre y razón social, correo electrónico de contacto y país.</li>
+        <li>Registros mínimos de auditoría (logs de acceso a la app, IP, fecha/hora) para fines de seguridad.</li>
+      </ul>
+
+      <div class="callout">
+        <span class="label">Importante</span>
+        <p>
+          Autovoid Ads Manager <strong>no recopila</strong> contraseñas de Facebook, datos de tarjetas
+          de crédito, listas de contactos personales, ni mensajes privados de Messenger o Instagram
+          Direct. La autenticación se realiza siempre mediante el flujo oficial de OAuth de Meta.
+        </p>
+      </div>
+    </article>
+
+    <!-- 3 -->
+    <article class="legal-section" id="uso">
+      <h2>3. Cómo usamos tus datos</h2>
+      <p>Los datos recopilados se utilizan exclusivamente para los siguientes fines:</p>
+      <ul>
+        <li><strong>Gestión de campañas:</strong> creación, edición, pausa y archivado de campañas, conjuntos de anuncios y creativos sobre las cuentas publicitarias que conectaste.</li>
+        <li><strong>Optimización:</strong> análisis de métricas para sugerir o aplicar ajustes de presupuesto, segmentación y creativos que mejoren el rendimiento.</li>
+        <li><strong>Reportes:</strong> generación de tableros, dashboards y reportes periódicos enviados al cliente.</li>
+        <li><strong>Soporte técnico:</strong> diagnóstico y resolución de incidencias asociadas a tu cuenta.</li>
+        <li><strong>Mejora del servicio:</strong> agregación estadística (siempre anonimizada) para mejorar nuestros algoritmos internos de recomendación.</li>
+        <li><strong>Cumplimiento legal:</strong> conservación de registros mínimos requeridos por ley o por las políticas de la plataforma de Meta.</li>
+      </ul>
+      <p>
+        <strong>Nunca</strong> usamos tus datos publicitarios para entrenar modelos de IA generales,
+        venderlos, ofrecerlos a competidores ni para ningún uso fuera del alcance de la prestación
+        del servicio.
+      </p>
+    </article>
+
+    <!-- 4 -->
+    <article class="legal-section" id="meta">
+      <h2>4. Conexión con Meta Ads API</h2>
+      <p>
+        Autovoid Ads Manager se conecta a Meta exclusivamente a través de la <strong>Meta Marketing
+        API</strong> oficial. Esta integración cumple con:
+      </p>
+      <ul>
+        <li>Los <a href="https://developers.facebook.com/terms/" target="_blank" rel="noopener noreferrer">Términos de Plataforma de Meta</a>.</li>
+        <li>La <a href="https://www.facebook.com/policy.php" target="_blank" rel="noopener noreferrer">Política de Datos de Meta</a>.</li>
+        <li>Los <a href="https://developers.facebook.com/devpolicy/" target="_blank" rel="noopener noreferrer">Términos para Desarrolladores</a> y los lineamientos de uso de datos.</li>
+      </ul>
+      <p>
+        Podés revocar el acceso de Autovoid Ads Manager a tu cuenta de Meta en cualquier momento
+        desde la configuración de aplicaciones de tu Business Manager o desde la sección de
+        <em>Aplicaciones y sitios web</em> de tu perfil de Facebook. Una vez revocado el acceso,
+        dejaremos de tener la capacidad de leer o modificar datos en esa cuenta.
+      </p>
+    </article>
+
+    <!-- 5 -->
+    <article class="legal-section" id="terceros">
+      <h2>5. No vendemos tus datos</h2>
+      <p>
+        Autovoid <strong>no vende, alquila, intercambia ni cede</strong> tus datos a terceros con
+        fines comerciales, publicitarios o de cualquier otra índole. Punto.
+      </p>
+      <p>
+        Únicamente compartimos información con proveedores estrictamente necesarios para la operación
+        del servicio (por ejemplo, infraestructura de hosting o bases de datos), bajo contratos que
+        los obligan a mantener la confidencialidad y a usar los datos solo para los fines acordados.
+      </p>
+      <p>
+        También podríamos divulgar información si una autoridad competente lo requiere mediante una
+        orden judicial válida, siempre dentro del marco legal aplicable.
+      </p>
+    </article>
+
+    <!-- 6 -->
+    <article class="legal-section" id="almacenamiento">
+      <h2>6. Almacenamiento y seguridad</h2>
+      <p>Aplicamos medidas técnicas y organizativas razonables para proteger tu información:</p>
+      <ul>
+        <li>Cifrado en tránsito (TLS 1.2+) en todas las comunicaciones con la API de Meta y con nuestros servicios.</li>
+        <li>Cifrado en reposo de los tokens de acceso y credenciales sensibles.</li>
+        <li>Acceso restringido por roles: solo el personal autorizado puede acceder a datos del cliente y siempre bajo trazabilidad.</li>
+        <li>Registros de auditoría y monitoreo de seguridad activo.</li>
+        <li>Servidores ubicados en proveedores de nube reconocidos con certificaciones internacionales (SOC 2 / ISO 27001).</li>
+      </ul>
+      <p>
+        Aunque aplicamos buenas prácticas de seguridad, ningún sistema en internet es 100 % invulnerable.
+        En caso de detectar un incidente de seguridad que afecte tus datos, te notificaremos sin demora
+        injustificada y según lo exija la ley aplicable.
+      </p>
+    </article>
+
+    <!-- 7 -->
+    <article class="legal-section" id="retencion">
+      <h2>7. Retención de datos</h2>
+      <p>
+        Conservamos tus datos únicamente durante el tiempo necesario para prestar el servicio. En
+        concreto:
+      </p>
+      <ul>
+        <li><strong>Mientras el servicio esté activo:</strong> los datos se mantienen disponibles para operar y reportar tus campañas.</li>
+        <li><strong>Al cancelar el servicio:</strong> eliminamos los datos personales y los tokens de acceso a Meta dentro de los <strong>30 días naturales</strong> posteriores a la cancelación.</li>
+        <li><strong>Excepciones legales:</strong> ciertos registros (facturación, contabilidad, logs de auditoría) pueden conservarse por el plazo mínimo que exija la legislación aplicable.</li>
+        <li><strong>Datos agregados/anónimos:</strong> métricas que ya no permitan identificarte podrán conservarse con fines estadísticos internos.</li>
+      </ul>
+      <p>
+        Podés solicitar la eliminación anticipada de tus datos escribiéndonos a
+        <a href="mailto:holaautovoid@gmail.com">holaautovoid@gmail.com</a>.
+      </p>
+    </article>
+
+    <!-- 8 -->
+    <article class="legal-section" id="derechos">
+      <h2>8. Tus derechos</h2>
+      <p>Como titular de los datos, podés ejercer los siguientes derechos en cualquier momento:</p>
+      <ul>
+        <li><strong>Acceso:</strong> solicitar copia de los datos que tenemos sobre vos.</li>
+        <li><strong>Rectificación:</strong> corregir datos inexactos o desactualizados.</li>
+        <li><strong>Supresión (derecho al olvido):</strong> pedir la eliminación de tus datos.</li>
+        <li><strong>Oposición y limitación:</strong> oponerte a determinados tratamientos o limitarlos.</li>
+        <li><strong>Portabilidad:</strong> recibir tus datos en un formato estructurado y legible.</li>
+        <li><strong>Revocación del consentimiento:</strong> retirar el permiso otorgado a Autovoid Ads Manager para acceder a tu cuenta de Meta.</li>
+      </ul>
+      <p>
+        Para ejercer cualquiera de estos derechos, contactanos en
+        <a href="mailto:holaautovoid@gmail.com">holaautovoid@gmail.com</a>. Responderemos dentro
+        de los 30 días naturales siguientes a tu solicitud.
+      </p>
+    </article>
+
+    <!-- 9 -->
+    <article class="legal-section" id="cookies">
+      <h2>9. Cookies y tecnologías de rastreo</h2>
+      <p>
+        Autovoid Ads Manager utiliza cookies estrictamente necesarias para mantener tu sesión iniciada
+        y para recordar preferencias básicas de la interfaz. No utilizamos cookies publicitarias ni de
+        terceros con fines de marketing.
+      </p>
+      <p>
+        El sitio web público de Autovoid puede utilizar herramientas analíticas básicas (por ejemplo,
+        para medir tráfico) configuradas con la mínima información identificable posible.
+      </p>
+    </article>
+
+    <!-- 10 -->
+    <article class="legal-section" id="menores">
+      <h2>10. Menores de edad</h2>
+      <p>
+        Autovoid Ads Manager es una herramienta para uso profesional y empresarial. No está dirigida a
+        menores de 18 años y no recopilamos conscientemente información de menores. Si creés que un
+        menor nos ha proporcionado datos, contactanos y los eliminaremos de inmediato.
+      </p>
+    </article>
+
+    <!-- 11 -->
+    <article class="legal-section" id="cambios">
+      <h2>11. Cambios a esta política</h2>
+      <p>
+        Podemos actualizar esta Política de Privacidad para reflejar cambios en el servicio, en la
+        legislación aplicable o en las políticas de Meta. La fecha de "Última actualización" en la
+        parte superior de este documento siempre indicará cuándo se realizó el último cambio.
+      </p>
+      <p>
+        Si los cambios son sustanciales, te notificaremos por correo electrónico o mediante un aviso
+        visible dentro de la aplicación antes de que entren en vigor.
+      </p>
+    </article>
+
+    <!-- 12 -->
+    <article class="legal-section" id="contacto">
+      <h2>12. Contacto</h2>
+      <p>
+        Si tenés preguntas, dudas o solicitudes relacionadas con esta Política de Privacidad o con
+        el tratamiento de tus datos, escribinos:
+      </p>
+      <div class="contact-block">
+        <h3>Autovoid</h3>
+        <p><strong>Correo:</strong> <a href="mailto:holaautovoid@gmail.com">holaautovoid@gmail.com</a></p>
+        <p><strong>Sitio web:</strong> <a href="https://autovoid.tech">autovoid.tech</a></p>
+        <p><strong>Ubicación:</strong> Costa Rica · LATAM</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <a href="/" class="footer-brand">Autovoid.</a>
+        <p class="footer-tag">Automatización con IA que realmente funciona. Costa Rica · LATAM.</p>
+      </div>
+      <div class="footer-legal" style="align-self:center;">
+        <a href="/">Inicio</a>
+        <a href="/privacy" class="active">Privacidad</a>
+        <a href="/terms">Términos</a>
+        <a href="mailto:holaautovoid@gmail.com">Contacto</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Autovoid. Todos los derechos reservados.</div>
+      <div class="footer-legal">
+        <a href="/privacy" class="active">Política de privacidad</a>
+        <a href="/terms">Términos de servicio</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

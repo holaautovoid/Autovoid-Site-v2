@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Términos de Servicio — Autovoid Ads Manager</title>
+  <meta name="description" content="Términos de Servicio de Autovoid Ads Manager: descripción del servicio, uso aceptable, propiedad intelectual, limitación de responsabilidad y terminación." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://autovoid.tech/terms" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ====================================================
+       RESET & VARIABLES
+    ==================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #060606;
+      --bg2:       #0d0d0d;
+      --bg3:       #111111;
+      --bg4:       #161616;
+      --border:    #1c1c1c;
+      --border2:   #282828;
+      --txt:       #efefef;
+      --txt2:      #767676;
+      --txt3:      #3e3e3e;
+      --white:     #ffffff;
+      --dim:       rgba(255,255,255,0.055);
+      --glow:      rgba(255,255,255,0.07);
+      --green:     #4ade80;
+      --r:         12px;
+      --r2:        8px;
+      --ease:      cubic-bezier(0.4, 0, 0.2, 1);
+      --t:         0.22s;
+      --font:      'Inter', system-ui, sans-serif;
+      --display:   'Space Grotesk', system-ui, sans-serif;
+      --mono:      'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--txt);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1,h2,h3,h4 {
+      font-family: var(--display);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    a { color: var(--txt); }
+
+    .container { max-width: 880px; margin: 0 auto; padding: 0 28px; }
+
+    /* ====================================================
+       NAV
+    ==================================================== */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 1000;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      background: rgba(6,6,6,.88);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: var(--display);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      color: var(--txt);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--txt3); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--txt2);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .nav-links a:hover { color: var(--txt); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--r2);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all var(--t) var(--ease);
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--white); color: var(--bg); }
+    .btn-primary:hover { background: #ddd; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,255,255,.1); }
+    .btn-outline { background: transparent; color: var(--txt); border: 1px solid var(--border2); }
+    .btn-outline:hover { border-color: var(--txt2); background: var(--dim); }
+
+    /* ====================================================
+       HERO LEGAL
+    ==================================================== */
+    .legal-hero {
+      padding: 150px 0 60px;
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 0%, rgba(255,255,255,0.025), transparent 70%),
+        var(--bg);
+    }
+    .legal-eyebrow {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .legal-eyebrow::before {
+      content: '';
+      display: block;
+      width: 18px;
+      height: 1px;
+      background: var(--txt3);
+    }
+    .legal-hero h1 {
+      font-size: clamp(36px, 5vw, 56px);
+      margin-bottom: 18px;
+    }
+    .legal-hero .lead {
+      font-size: 15px;
+      color: var(--txt2);
+      max-width: 640px;
+      line-height: 1.7;
+    }
+    .legal-meta {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .legal-meta .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--txt2);
+      padding: 6px 12px;
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      background: var(--bg2);
+    }
+    .legal-meta .pill strong { color: var(--txt); font-weight: 600; }
+
+    /* ====================================================
+       LEGAL CONTENT
+    ==================================================== */
+    .legal-body { padding: 70px 0 100px; }
+
+    .toc {
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: var(--r);
+      padding: 22px 26px;
+      margin-bottom: 50px;
+    }
+    .toc-title {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      margin-bottom: 14px;
+    }
+    .toc ol {
+      list-style: none;
+      counter-reset: toc;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 28px;
+    }
+    .toc ol li {
+      counter-increment: toc;
+      font-size: 13px;
+    }
+    .toc ol li::before {
+      content: counter(toc, decimal-leading-zero);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--txt3);
+      margin-right: 10px;
+    }
+    .toc a {
+      color: var(--txt2);
+      text-decoration: none;
+      transition: color var(--t);
+    }
+    .toc a:hover { color: var(--txt); }
+
+    .legal-section { margin-bottom: 44px; scroll-margin-top: 90px; }
+    .legal-section h2 {
+      font-size: 22px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .legal-section h3 {
+      font-size: 15px;
+      font-family: var(--font);
+      font-weight: 600;
+      letter-spacing: 0;
+      margin-top: 22px;
+      margin-bottom: 8px;
+      color: var(--txt);
+    }
+    .legal-section p,
+    .legal-section li {
+      font-size: 14px;
+      color: var(--txt2);
+      line-height: 1.75;
+    }
+    .legal-section p { margin-bottom: 14px; }
+    .legal-section ul,
+    .legal-section ol {
+      margin: 8px 0 16px 22px;
+    }
+    .legal-section li { margin-bottom: 6px; }
+    .legal-section li::marker { color: var(--txt3); }
+    .legal-section strong { color: var(--txt); font-weight: 600; }
+    .legal-section a {
+      color: var(--txt);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: var(--border2);
+      transition: text-decoration-color var(--t);
+    }
+    .legal-section a:hover { text-decoration-color: var(--txt2); }
+
+    .callout {
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      border-radius: var(--r);
+      padding: 22px 26px;
+      margin: 22px 0;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout .label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--txt3);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .contact-block {
+      margin-top: 30px;
+      border: 1px solid var(--border);
+      background: var(--bg2);
+      border-radius: var(--r);
+      padding: 28px 30px;
+    }
+    .contact-block h3 {
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--txt);
+    }
+    .contact-block p { margin-bottom: 8px; }
+    .contact-block a { color: var(--txt); }
+
+    .legal-section.disclaimer h2 { color: var(--txt); }
+    .legal-section.disclaimer { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 28px 32px; }
+    .legal-section.disclaimer h2 { border-bottom-color: var(--border2); }
+
+    /* ====================================================
+       FOOTER
+    ==================================================== */
+    footer { border-top: 1px solid var(--border); padding: 56px 0 40px; }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+    .footer-brand { font-family: var(--display); font-size: 20px; font-weight: 800; letter-spacing: -.04em; color: var(--txt); text-decoration: none; }
+    .footer-tag { font-size: 13px; color: var(--txt2); max-width: 380px; margin-top: 8px; }
+    .footer-bottom {
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-copy { font-size: 12px; color: var(--txt3); }
+    .footer-legal { display: flex; gap: 22px; }
+    .footer-legal a { font-size: 12px; color: var(--txt3); text-decoration: none; transition: color var(--t); }
+    .footer-legal a:hover { color: var(--txt2); }
+    .footer-legal a.active { color: var(--txt); }
+
+    /* ====================================================
+       RESPONSIVE
+    ==================================================== */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .legal-hero { padding: 120px 0 50px; }
+      .toc ol { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAV
+============================================================ -->
+<nav>
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">Autovoid<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="/#services">Servicios</a></li>
+      <li><a href="/#how">Proceso</a></li>
+      <li><a href="/#cases">Casos de uso</a></li>
+      <li><a href="/#faq">FAQ</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="/#cta" class="btn btn-outline">Volver al sitio</a>
+      <a href="/#cta" class="btn btn-primary">Diagnóstico gratuito →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section class="legal-hero">
+  <div class="container">
+    <div class="legal-eyebrow">Documento legal · Términos</div>
+    <h1>Términos de Servicio</h1>
+    <p class="lead">
+      Estos Términos rigen el uso de <strong>Autovoid Ads Manager</strong>, nuestra aplicación de
+      gestión y optimización de campañas publicitarias en Meta Ads (Facebook e Instagram), así como
+      cualquier servicio relacionado prestado por Autovoid. Al utilizar el servicio aceptás estos
+      términos en su totalidad.
+    </p>
+    <div class="legal-meta">
+      <span class="pill"><strong>Vigencia:</strong> 7 de mayo de 2026</span>
+      <span class="pill"><strong>Última actualización:</strong> 7 de mayo de 2026</span>
+      <span class="pill"><strong>Versión:</strong> 1.0</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTENIDO
+============================================================ -->
+<section class="legal-body">
+  <div class="container">
+
+    <!-- TOC -->
+    <div class="toc">
+      <div class="toc-title">Contenido</div>
+      <ol>
+        <li><a href="#aceptacion">Aceptación</a></li>
+        <li><a href="#servicio">Descripción del servicio</a></li>
+        <li><a href="#cuenta">Cuenta del cliente</a></li>
+        <li><a href="#uso-aceptable">Uso aceptable</a></li>
+        <li><a href="#meta-policies">Cumplimiento con Meta</a></li>
+        <li><a href="#tarifas">Tarifas y pagos</a></li>
+        <li><a href="#propiedad">Propiedad intelectual</a></li>
+        <li><a href="#confidencialidad">Confidencialidad</a></li>
+        <li><a href="#disponibilidad">Disponibilidad del servicio</a></li>
+        <li><a href="#responsabilidad">Limitación de responsabilidad</a></li>
+        <li><a href="#indemnizacion">Indemnización</a></li>
+        <li><a href="#terminacion">Terminación</a></li>
+        <li><a href="#cambios">Cambios a los términos</a></li>
+        <li><a href="#ley">Ley aplicable</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ol>
+    </div>
+
+    <!-- 1 -->
+    <article class="legal-section" id="aceptacion">
+      <h2>1. Aceptación de los términos</h2>
+      <p>
+        Al acceder o utilizar Autovoid Ads Manager (en adelante, el "Servicio"), confirmás que leíste,
+        entendiste y aceptás estos Términos de Servicio (en adelante, los "Términos"), así como nuestra
+        <a href="/privacy">Política de Privacidad</a>. Si actuás en nombre de una empresa,
+        manifestás contar con autoridad suficiente para vincularla a estos Términos.
+      </p>
+      <p>
+        Si no estás de acuerdo con alguna disposición, no utilices el Servicio.
+      </p>
+    </article>
+
+    <!-- 2 -->
+    <article class="legal-section" id="servicio">
+      <h2>2. Descripción del servicio</h2>
+      <p>
+        Autovoid Ads Manager es una plataforma SaaS desarrollada por <strong>Autovoid</strong> que
+        permite a empresas, agencias y profesionales gestionar campañas publicitarias en Meta
+        (Facebook e Instagram) a través de la API oficial de Meta Marketing. El servicio incluye,
+        según el plan contratado:
+      </p>
+      <ul>
+        <li>Conexión segura a una o varias cuentas de Meta Business Manager.</li>
+        <li>Creación, edición, pausa y archivado de campañas, conjuntos de anuncios y creativos.</li>
+        <li>Monitoreo en tiempo real de métricas de rendimiento (impresiones, clics, ROAS, conversiones).</li>
+        <li>Generación de reportes y dashboards personalizados.</li>
+        <li>Recomendaciones algorítmicas o asistidas por IA para optimización de presupuesto, segmentación y creativos.</li>
+        <li>Soporte técnico y consultoría sobre el uso de la herramienta.</li>
+      </ul>
+      <p>
+        Autovoid Ads Manager es una herramienta de gestión: <strong>no garantiza resultados publicitarios
+        específicos</strong>, ya que el rendimiento depende de múltiples factores externos (mercado,
+        creatividad, presupuesto, comportamiento de la audiencia, decisiones de Meta, etc.).
+      </p>
+    </article>
+
+    <!-- 3 -->
+    <article class="legal-section" id="cuenta">
+      <h2>3. Cuenta del cliente</h2>
+      <p>Para utilizar el servicio necesitás:</p>
+      <ul>
+        <li>Ser mayor de edad y tener capacidad legal para contratar.</li>
+        <li>Proveer información veraz, completa y actualizada al momento de contratar.</li>
+        <li>Mantener la confidencialidad de tus credenciales de acceso a la plataforma.</li>
+        <li>Notificarnos de inmediato ante cualquier uso no autorizado de tu cuenta.</li>
+      </ul>
+      <p>
+        Sos responsable de toda actividad realizada bajo tu cuenta. Autovoid no se hace responsable
+        por pérdidas derivadas del uso indebido de credenciales por parte tuya o de terceros que
+        hayas autorizado.
+      </p>
+    </article>
+
+    <!-- 4 -->
+    <article class="legal-section" id="uso-aceptable">
+      <h2>4. Uso aceptable de la plataforma</h2>
+      <p>Al utilizar el Servicio te comprometés a <strong>no</strong>:</p>
+      <ul>
+        <li>Utilizarlo para promocionar productos, servicios o contenidos ilícitos, fraudulentos, engañosos o que infrinjan los derechos de terceros.</li>
+        <li>Promover contenido que viole las <a href="https://transparency.fb.com/policies/community-standards/" target="_blank" rel="noopener noreferrer">Normas Comunitarias de Meta</a> o las <a href="https://www.facebook.com/policies/ads/" target="_blank" rel="noopener noreferrer">Políticas de Publicidad</a>.</li>
+        <li>Realizar ingeniería inversa, descompilar, extraer el código fuente ni intentar acceder a partes no públicas del Servicio.</li>
+        <li>Interferir con la operación del Servicio mediante ataques, scraping abusivo, sobrecarga de la API o explotación de vulnerabilidades.</li>
+        <li>Suplantar la identidad de personas, marcas o empresas.</li>
+        <li>Revender, sublicenciar o redistribuir el Servicio sin autorización escrita previa de Autovoid.</li>
+        <li>Usar la plataforma para enviar spam, contenido de odio, contenido sexual explícito, contenido violento o material que vulnere derechos de menores.</li>
+        <li>Cargar malware, virus o cualquier código diseñado para causar daño.</li>
+      </ul>
+      <p>
+        El incumplimiento de esta sección habilita a Autovoid a suspender o cancelar el Servicio de
+        inmediato, sin reembolso y sin perjuicio de las acciones legales que correspondan.
+      </p>
+    </article>
+
+    <!-- 5 -->
+    <article class="legal-section" id="meta-policies">
+      <h2>5. Cumplimiento con las políticas de Meta</h2>
+      <p>
+        Como cliente, sos responsable de cumplir con todas las políticas, términos y normas de Meta
+        Platforms, Inc., en particular:
+      </p>
+      <ul>
+        <li><a href="https://www.facebook.com/legal/terms" target="_blank" rel="noopener noreferrer">Condiciones del Servicio de Facebook</a>.</li>
+        <li><a href="https://www.facebook.com/policies/ads/" target="_blank" rel="noopener noreferrer">Políticas de Publicidad de Meta</a>.</li>
+        <li><a href="https://developers.facebook.com/terms/" target="_blank" rel="noopener noreferrer">Términos de Plataforma para Desarrolladores</a>.</li>
+        <li>Cualquier otra normativa aplicable a tu industria o región.</li>
+      </ul>
+      <p>
+        Autovoid no se responsabiliza por sanciones, suspensiones o cierres de cuentas publicitarias
+        aplicados por Meta como consecuencia del incumplimiento de sus políticas por parte del
+        cliente.
+      </p>
+    </article>
+
+    <!-- 6 -->
+    <article class="legal-section" id="tarifas">
+      <h2>6. Tarifas y pagos</h2>
+      <p>
+        El uso del Servicio puede estar sujeto al pago de una tarifa de suscripción y/o cargos por
+        uso. Las condiciones específicas (precio, periodicidad, método de pago, moneda) se pactan
+        de forma individual con cada cliente y se reflejan en la propuesta comercial o contrato.
+      </p>
+      <p>
+        Las tarifas pagadas a Autovoid <strong>no incluyen</strong> el presupuesto publicitario que
+        pagás directamente a Meta. Esos importes se gestionan a través de tu propia cuenta de Meta
+        Business Manager y son responsabilidad exclusiva tuya.
+      </p>
+      <p>
+        Salvo pacto en contrario, los pagos no son reembolsables una vez procesados. Si tu cuenta
+        presenta atrasos, podemos suspender el Servicio hasta regularizar la situación.
+      </p>
+    </article>
+
+    <!-- 7 -->
+    <article class="legal-section" id="propiedad">
+      <h2>7. Propiedad intelectual</h2>
+
+      <h3>7.1 Propiedad de Autovoid</h3>
+      <p>
+        El Servicio, incluyendo el software, los algoritmos, los modelos de IA, la interfaz, el
+        diseño, los flujos de trabajo, la marca <strong>Autovoid</strong>, el logotipo y la
+        documentación, son <strong>propiedad exclusiva de Autovoid</strong> y están protegidos por
+        las leyes de propiedad intelectual aplicables.
+      </p>
+      <p>
+        Te otorgamos una licencia limitada, personal, no exclusiva, no transferible y revocable para
+        utilizar el Servicio durante la vigencia del contrato. Esta licencia no implica transferencia
+        de derechos de propiedad sobre la plataforma.
+      </p>
+
+      <h3>7.2 Propiedad del cliente</h3>
+      <p>
+        Vos conservás todos los derechos sobre el contenido que cargás en el Servicio (creativos,
+        textos, imágenes, videos, datos de campaña, etc.). Nos otorgás una licencia limitada
+        únicamente para procesar dicho contenido en la medida necesaria para prestar el Servicio.
+      </p>
+
+      <h3>7.3 Mejoras y feedback</h3>
+      <p>
+        Si nos enviás sugerencias, ideas o comentarios para mejorar el Servicio, podremos
+        incorporarlos libremente sin obligación de compensación.
+      </p>
+    </article>
+
+    <!-- 8 -->
+    <article class="legal-section" id="confidencialidad">
+      <h2>8. Confidencialidad</h2>
+      <p>
+        Ambas partes se comprometen a tratar como confidencial toda información no pública a la que
+        accedan con motivo de la relación comercial, y a no divulgarla a terceros salvo que sea
+        estrictamente necesario para cumplir con el Servicio o cuando lo requiera una autoridad
+        competente.
+      </p>
+    </article>
+
+    <!-- 9 -->
+    <article class="legal-section" id="disponibilidad">
+      <h2>9. Disponibilidad del servicio</h2>
+      <p>
+        Trabajamos para mantener el Servicio operativo el mayor tiempo posible. Sin embargo, el
+        Servicio se ofrece "tal cual" y "según disponibilidad". Pueden producirse interrupciones por
+        mantenimiento programado, fallas de la infraestructura, cambios o caídas de la API de Meta,
+        eventos de fuerza mayor u otras causas ajenas a nuestro control razonable.
+      </p>
+      <p>
+        Autovoid no garantiza disponibilidad continua, ni que el Servicio esté libre de errores. En
+        caso de incidentes, nos esforzaremos por resolverlos en el menor tiempo posible.
+      </p>
+    </article>
+
+    <!-- 10 -->
+    <article class="legal-section disclaimer" id="responsabilidad">
+      <h2>10. Limitación de responsabilidad</h2>
+      <p>
+        En la máxima medida permitida por la ley aplicable, <strong>Autovoid no será responsable</strong>
+        por:
+      </p>
+      <ul>
+        <li>Pérdidas de ingresos, ganancias, oportunidades de negocio o datos.</li>
+        <li>Daños indirectos, incidentales, especiales, punitivos o consecuentes.</li>
+        <li>Decisiones publicitarias tomadas por Meta (rechazos de anuncios, suspensiones de cuenta, cambios de políticas o algoritmo).</li>
+        <li>Resultados publicitarios concretos (ROAS, conversiones, alcance, etc.), ya que dependen de factores fuera del control del Servicio.</li>
+        <li>Pérdidas derivadas del uso incorrecto del Servicio, de credenciales mal protegidas o de la violación de las políticas de Meta por parte del cliente.</li>
+        <li>Caídas o cambios de la infraestructura de Meta o de proveedores de terceros.</li>
+      </ul>
+      <p>
+        En cualquier caso, la responsabilidad agregada total de Autovoid frente al cliente, por
+        cualquier reclamo derivado o relacionado con el Servicio, no excederá <strong>el monto
+        efectivamente pagado por el cliente a Autovoid en los tres (3) meses anteriores al hecho
+        que dé origen al reclamo</strong>.
+      </p>
+      <p>
+        Nada en estos Términos limita la responsabilidad por dolo, fraude o aquella que no pueda ser
+        excluida por la ley aplicable.
+      </p>
+    </article>
+
+    <!-- 11 -->
+    <article class="legal-section" id="indemnizacion">
+      <h2>11. Indemnización</h2>
+      <p>
+        El cliente se compromete a indemnizar y mantener indemne a Autovoid, sus directivos,
+        empleados y colaboradores frente a cualquier reclamo, sanción, pérdida o gasto (incluidos
+        honorarios legales razonables) que surjan de:
+      </p>
+      <ul>
+        <li>El contenido publicitario que el cliente publique a través del Servicio.</li>
+        <li>El incumplimiento por parte del cliente de estos Términos o de las políticas de Meta.</li>
+        <li>El uso del Servicio para fines ilícitos o que infrinjan derechos de terceros.</li>
+      </ul>
+    </article>
+
+    <!-- 12 -->
+    <article class="legal-section" id="terminacion">
+      <h2>12. Terminación del servicio</h2>
+
+      <h3>12.1 Terminación por el cliente</h3>
+      <p>
+        Podés cancelar el Servicio en cualquier momento notificándonos por escrito a
+        <a href="mailto:holaautovoid@gmail.com">holaautovoid@gmail.com</a>, respetando los plazos de
+        preaviso pactados en tu contrato (si los hubiera).
+      </p>
+
+      <h3>12.2 Terminación por Autovoid</h3>
+      <p>
+        Autovoid podrá suspender o cancelar el Servicio, total o parcialmente, en los siguientes
+        casos:
+      </p>
+      <ul>
+        <li>Incumplimiento de estos Términos por parte del cliente.</li>
+        <li>Falta de pago por más de 30 días naturales.</li>
+        <li>Violación de las políticas de Meta o de la ley aplicable.</li>
+        <li>Uso del Servicio que ponga en riesgo la seguridad o estabilidad de la plataforma.</li>
+        <li>Decisión comercial de discontinuar el Servicio, en cuyo caso notificaremos con razonable antelación.</li>
+      </ul>
+
+      <h3>12.3 Efectos de la terminación</h3>
+      <p>
+        Al terminar el Servicio:
+      </p>
+      <ul>
+        <li>Revocaremos el acceso de la aplicación a tus cuentas de Meta y eliminaremos los tokens almacenados.</li>
+        <li>Eliminaremos tus datos personales en los términos descritos en la <a href="/privacy">Política de Privacidad</a>.</li>
+        <li>Las obligaciones que por su naturaleza deban subsistir (confidencialidad, propiedad intelectual, limitación de responsabilidad) se mantendrán vigentes.</li>
+      </ul>
+    </article>
+
+    <!-- 13 -->
+    <article class="legal-section" id="cambios">
+      <h2>13. Cambios a los términos</h2>
+      <p>
+        Podemos actualizar estos Términos periódicamente para adaptarlos a cambios legales,
+        operativos o del Servicio. La fecha de "Última actualización" reflejará la versión vigente.
+        Si los cambios son sustanciales, los notificaremos por correo o mediante aviso visible en la
+        aplicación con al menos 15 días de anticipación.
+      </p>
+      <p>
+        El uso continuado del Servicio tras la entrada en vigor de los nuevos Términos implica tu
+        aceptación.
+      </p>
+    </article>
+
+    <!-- 14 -->
+    <article class="legal-section" id="ley">
+      <h2>14. Ley aplicable y jurisdicción</h2>
+      <p>
+        Estos Términos se rigen por las leyes de la <strong>República de Costa Rica</strong>, sin
+        atender a sus normas de conflictos de leyes. Cualquier controversia derivada o relacionada
+        con el Servicio se someterá a los tribunales competentes de la ciudad de San José, Costa
+        Rica, salvo pacto en contrario por escrito.
+      </p>
+      <p>
+        Si alguna disposición de estos Términos se considerara inválida o inejecutable, el resto
+        permanecerá plenamente vigente.
+      </p>
+    </article>
+
+    <!-- 15 -->
+    <article class="legal-section" id="contacto">
+      <h2>15. Contacto</h2>
+      <p>
+        Para cualquier consulta sobre estos Términos, escribinos:
+      </p>
+      <div class="contact-block">
+        <h3>Autovoid</h3>
+        <p><strong>Correo:</strong> <a href="mailto:holaautovoid@gmail.com">holaautovoid@gmail.com</a></p>
+        <p><strong>Sitio web:</strong> <a href="https://autovoid.tech">autovoid.tech</a></p>
+        <p><strong>Ubicación:</strong> Costa Rica · LATAM</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <a href="/" class="footer-brand">Autovoid.</a>
+        <p class="footer-tag">Automatización con IA que realmente funciona. Costa Rica · LATAM.</p>
+      </div>
+      <div class="footer-legal" style="align-self:center;">
+        <a href="/">Inicio</a>
+        <a href="/privacy">Privacidad</a>
+        <a href="/terms" class="active">Términos</a>
+        <a href="mailto:holaautovoid@gmail.com">Contacto</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 Autovoid. Todos los derechos reservados.</div>
+      <div class="footer-legal">
+        <a href="/privacy">Política de privacidad</a>
+        <a href="/terms" class="active">Términos de servicio</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
